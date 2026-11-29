@@ -37,7 +37,23 @@ export function PostActions({
 
   return (
     <div className="relative flex flex-wrap items-center gap-2">
-      <a className="s-btn" href={`/preview/${id}`} target="_blank" rel="noopener">
+      <a
+        className="s-btn"
+        href={`/preview/${id}`}
+        target="_blank"
+        rel="noopener"
+        onClick={(e) => {
+          // Save first, so the preview shows everything typed so far.
+          e.preventDefault();
+          const w = window.open("about:blank", "_blank");
+          void beforeAction()
+            .catch(() => {})
+            .then(() => {
+              if (w) w.location.href = `/preview/${id}`;
+              else window.open(`/preview/${id}`, "_blank");
+            });
+        }}
+      >
         Preview
       </a>
       {status === "published" ? (

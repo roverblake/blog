@@ -37,6 +37,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
         publicPath: postPath(post),
         dictionary: dict.map((d) => d.word),
         typeOptions,
+        updatedAt: post.updatedAt.toISOString(),
         settings: {
           type,
           visibility: post.visibility,

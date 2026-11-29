@@ -33,6 +33,7 @@ export type EditorInitial = {
   settings: SettingsInitial;
   typeOptions: TypeOption[];
   dictionary: string[];
+  updatedAt: string;
 };
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
@@ -323,7 +324,11 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
         content: body,
       });
       setSavedAt(res.savedAt ? new Date(res.savedAt) : new Date());
-      setSaveState((s) => (s === "saving" ? "saved" : s));
+      setSaveState((s) => {
+        // The server has it now, so this computer's safety copy can go (unless more typing came in meanwhile).
+        if (s === "saving") try { localStorage.removeItem(`post-backup:${initial.id}`); } catch {}
+        return s === "saving" ? "saved" : s;
+      });
     } catch {
       setSaveState("error");
     }
@@ -343,6 +348,49 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
     setSaveState("dirty");
   };
 
+  /* Safety net: a copy in this browser after every change, so nothing is lost
+     if the connection drops or the tab closes before the server has it. */
+  const backupKey = `post-backup:${initial.id}`;
+  useEffect(() => {
+    if (saveState !== "dirty" && saveState !== "error") return;
+    const t = setTimeout(() => {
+      const e = editorRef.current;
+      if (!e) return;
+      try {
+        localStorage.setItem(backupKey, JSON.stringify({ at: Date.now(), title: latest.current.title, subtitle: latest.current.subtitle, content: e.getJSON() }));
+      } catch {}
+    }, 300);
+    return () => clearTimeout(t);
+  });
+  const [backup, setBackup] = useState<{ at: number; title: string; subtitle: string; content: JSONContent } | null>(null);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(backupKey);
+      if (!raw) return;
+      const b = JSON.parse(raw);
+      if (b.at > new Date(initial.updatedAt).getTime() + 1000) setBackup(b);
+      else localStorage.removeItem(backupKey);
+    } catch {}
+  }, [backupKey, initial.updatedAt]);
+  const restoreBackup = () => {
+    const e = editorRef.current;
+    if (!e || !backup) return;
+    e.commands.setContent(backup.content);
+    setTitle(backup.title);
+    setSubtitle(backup.subtitle);
+    setBackup(null);
+    setSaveState("dirty");
+  };
+
+  /* Save at once when switching away from the tab, and on ⌘S. */
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden" && (saveState === "dirty" || saveState === "error")) void save(); };
+    const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); void save(); } };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("visibilitychange", onHide); window.removeEventListener("keydown", onKey); };
+  }, [saveState, save]);
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (saveState !== "saved") e.preventDefault();
@@ -352,7 +400,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
   }, [saveState]);
 
   const saveLabel =
-    saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Unsaved changes" : saveState === "error" ? "Couldn't save. Retrying…" : savedAt ? "Saved" : "Saved";
+    saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Saving shortly…" : saveState === "error" ? "Couldn't reach the server. Kept on this computer; retrying…" : savedAt ? "Saved" : "Saved";
 
   /* ---------------- Toolbar helpers ---------------- */
   const openLink = () => {
@@ -382,6 +430,13 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
     <div className={`flex min-h-screen flex-col bg-white transition-[padding] duration-200 ${drawerOpen ? "xl:pr-[400px]" : ""}`}>
       {/* Top bar: back, save state, word count | spelling, settings, preview, publish */}
       <div className="editor-chrome sticky top-0 z-30 bg-white">
+        {backup && (
+          <div role="alert" className="flex flex-wrap items-center justify-center gap-3 bg-[#fff4d6] px-5 py-2 text-[14px]">
+            <span>This computer has newer, unsaved changes to this post (from {new Date(backup.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}).</span>
+            <button type="button" className="s-btn min-h-8" onClick={restoreBackup}>Restore them</button>
+            <button type="button" className="s-btn min-h-8" onClick={() => { localStorage.removeItem(backupKey); setBackup(null); }}>Discard</button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-2">
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/studio" className="text-[16px] text-slate">
