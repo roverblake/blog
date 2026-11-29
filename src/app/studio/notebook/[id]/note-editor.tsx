@@ -323,7 +323,7 @@ export function NoteEditor({
         value={title}
         onChange={(e) => setTitle(e.target.value.replace(/\n/g, ""))}
         placeholder={kind === "fleeting" ? "Title (optional)" : "Title"}
-        className="writing mb-2 w-full resize-none border-0 bg-transparent pb-[0.1em] font-display text-[34px] leading-[1.2] text-ink outline-none placeholder:text-[#b5afa5]"
+        className="writing mb-2 w-full resize-none border-0 bg-transparent pb-[0.1em] font-display text-[34px] leading-[1.2] text-ink outline-none placeholder:text-[#b0b0b0]"
         style={{ fieldSizing: "content" } as React.CSSProperties}
       />
       {error && (

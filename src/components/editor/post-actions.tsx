@@ -90,7 +90,7 @@ export function PostActions({
       </button>
 
       {scheduleOpen && (
-        <div className="absolute top-full right-0 z-40 mt-2 w-[320px] border border-[#cfc9be] bg-white p-4 shadow-xl">
+        <div className="absolute top-full right-0 z-40 mt-2 w-[320px] border border-[#cccccc] bg-white p-4 shadow-xl">
           <label htmlFor="when" className="s-label">
             Publish on (Chicago time)
           </label>

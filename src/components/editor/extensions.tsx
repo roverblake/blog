@@ -233,7 +233,7 @@ function ImageView({ node, updateAttributes, selected, deleteNode }: ReactNodeVi
         placeholder="Describe the image for people who can't see it"
         value={a.alt ?? ""}
         onChange={(e) => updateAttributes({ alt: e.target.value })}
-        style={{ width: "100%", border: 0, borderBottom: "1px dashed #cfc9be", fontSize: 14, padding: "4px 0", background: "transparent", color: "#5c5852" }}
+        style={{ width: "100%", border: 0, borderBottom: "1px dashed #cccccc", fontSize: 14, padding: "4px 0", background: "transparent", color: "#595959" }}
       />
     </NodeViewWrapper>
   );
@@ -415,9 +415,9 @@ function FootnoteView({ node, updateAttributes, deleteNode }: ReactNodeViewProps
       {open && (
         <span
           contentEditable={false}
-          style={{ position: "absolute", left: 0, top: "1.6em", zIndex: 20, width: 360, background: "#fff", border: "1px solid #cfc9be", padding: 10, boxShadow: "0 6px 18px rgba(0,0,0,.12)", fontSize: 16, lineHeight: 1.4, display: "block" }}
+          style={{ position: "absolute", left: 0, top: "1.6em", zIndex: 20, width: 360, background: "#fff", border: "1px solid #cccccc", padding: 10, boxShadow: "0 6px 18px rgba(0,0,0,.12)", fontSize: 16, lineHeight: 1.4, display: "block" }}
         >
-          <label style={{ display: "block", fontSize: 13, color: "#5c5852", marginBottom: 4 }}>Footnote text</label>
+          <label style={{ display: "block", fontSize: 13, color: "#595959", marginBottom: 4 }}>Footnote text</label>
           <textarea
             ref={boxRef}
             aria-label="Footnote text"
@@ -432,7 +432,7 @@ function FootnoteView({ node, updateAttributes, deleteNode }: ReactNodeViewProps
               if (e.key === "Escape") setOpen(false);
             }}
             rows={3}
-            style={{ width: "100%", border: "1px solid #cfc9be", padding: 6, fontFamily: "inherit", fontSize: 16 }}
+            style={{ width: "100%", border: "1px solid #cccccc", padding: 6, fontFamily: "inherit", fontSize: 16 }}
           />
           <span style={{ display: "flex", gap: 8, marginTop: 6 }}>
             <button type="button" className="s-btn" onClick={() => { updateAttributes({ text: value }); setOpen(false); }}>Done</button>

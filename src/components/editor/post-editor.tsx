@@ -420,7 +420,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
 
   const words = st?.words ?? 0;
   const tb =
-    "inline-flex h-9 min-w-9 items-center justify-center rounded px-2 text-[15px] text-[#3d3a35] hover:bg-[#efede8] disabled:opacity-35 aria-pressed:bg-[#e6e3dc] aria-pressed:text-ink";
+    "inline-flex h-9 min-w-9 items-center justify-center rounded px-2 text-[15px] text-[#3a3a3a] hover:bg-[#eeeeee] disabled:opacity-35 aria-pressed:bg-[#e5e5e5] aria-pressed:text-ink";
   const sep = <span aria-hidden="true" className="mx-1 h-5 w-px bg-rule" />;
   const run = (fn: (e: Editor) => void) => () => editor && fn(editor);
   const insertFootnote = (e: Editor) => e.chain().focus().setTextSelection(e.state.selection.to).insertFootnote("").run();
@@ -482,7 +482,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
             <label htmlFor="pstyle" className="sr-only">Text style</label>
             <select
               id="pstyle"
-              className="h-9 w-[140px] rounded border-0 bg-transparent px-2 text-[15px] hover:bg-[#efede8]"
+              className="h-9 w-[140px] rounded border-0 bg-transparent px-2 text-[15px] hover:bg-[#eeeeee]"
               value={st?.style ?? "p"}
               onChange={(ev) => {
                 const v = ev.target.value;
@@ -518,7 +518,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
                 <Icon name="more" /> More
               </button>
               {moreOpen && (
-                <div role="menu" className="absolute right-0 z-40 mt-1 w-64 border border-[#cfc9be] bg-white py-1 shadow-xl" onMouseLeave={() => setMoreOpen(false)}>
+                <div role="menu" className="absolute right-0 z-40 mt-1 w-64 border border-[#cccccc] bg-white py-1 shadow-xl" onMouseLeave={() => setMoreOpen(false)}>
                   {[
                     ["Video", "YouTube or Vimeo", () => { setEmbedValue(""); setEmbed("video"); }],
                     ["Audio", "Upload or link", () => { setEmbedValue(""); setEmbed("audio"); }],
@@ -701,7 +701,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
                 value={title}
                 onChange={(e) => { setTitle(e.target.value); setSaveState("dirty"); }}
                 placeholder="Title"
-                className="field-sizing-content w-full resize-none border-0 bg-transparent font-display text-[40px] leading-[1.2] pb-[0.1em] outline-none overflow-visible placeholder:text-[#b9b4ab] sm:text-[48px]"
+                className="field-sizing-content w-full resize-none border-0 bg-transparent font-display text-[40px] leading-[1.2] pb-[0.1em] outline-none overflow-visible placeholder:text-[#b5b5b5] sm:text-[48px]"
               />
               <label htmlFor="subtitle" className="sr-only">Subtitle</label>
               <textarea
@@ -712,7 +712,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
                 value={subtitle}
                 onChange={(e) => { setSubtitle(e.target.value); setSaveState("dirty"); }}
                 placeholder="Add a subtitle…"
-                className="field-sizing-content mt-2 w-full resize-none border-0 bg-transparent text-[22px] leading-[1.4] text-subtle outline-none placeholder:text-[#b9b4ab]"
+                className="field-sizing-content mt-2 w-full resize-none border-0 bg-transparent text-[22px] leading-[1.4] text-subtle outline-none placeholder:text-[#b5b5b5]"
               />
             </>
           )}
@@ -740,7 +740,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
                         const v = ev.target.value;
                         editor.chain().command(({ tr }) => { tr.setNodeAttribute(n.pos, "text", v); return true; }).run();
                       }}
-                      className="field-sizing-content w-full resize-none border-0 bg-transparent align-top outline-none placeholder:text-[#b9b4ab] placeholder:italic"
+                      className="field-sizing-content w-full resize-none border-0 bg-transparent align-top outline-none placeholder:text-[#b5b5b5] placeholder:italic"
                     />
                   </li>
                 ))}
@@ -757,7 +757,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
           aria-label={settingsOpen ? "Post settings" : "Spelling and grammar"}
           aria-hidden={!drawerOpen}
           inert={!drawerOpen}
-          className={`editor-chrome fixed top-0 right-0 bottom-0 z-40 flex w-full max-w-[400px] flex-col gap-4 overflow-y-auto border-l border-rule bg-[#faf9f7] p-5 transition-transform duration-200 ease-out xl:shadow-none ${drawerOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
+          className={`editor-chrome fixed top-0 right-0 bottom-0 z-40 flex w-full max-w-[400px] flex-col gap-4 overflow-y-auto border-l border-rule bg-[#fafafa] p-5 transition-transform duration-200 ease-out xl:shadow-none ${drawerOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
         >
           {settingsOpen && (
             <div className="flex items-center justify-end">
@@ -792,7 +792,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
         <div
           role="listbox"
           aria-label="Insert"
-          className="fixed z-50 w-72 border border-[#cfc9be] bg-white shadow-xl"
+          className="fixed z-50 w-72 border border-[#cccccc] bg-white shadow-xl"
           style={{ left: slash.rect.left, top: slash.rect.bottom + 6 }}
         >
           {slash.items.map((item, i) => (

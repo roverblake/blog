@@ -124,7 +124,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </tr>
             )}
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-rule last:border-0 hover:bg-[#faf9f7]">
+              <tr key={r.id} className="border-b border-rule last:border-0 hover:bg-[#fafafa]">
                 <td className="px-4 py-3">
                   <Link href={`/studio/posts/${r.id}`} className="text-[16px] font-semibold text-ink hover:underline">
                     {r.title || <span className="text-slate italic">Untitled</span>}

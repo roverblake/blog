@@ -21,7 +21,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
   if (path.startsWith("/studio/posts/")) return <>{children}</>;
   return (
     <div className="flex min-h-[calc(100vh-36px)] flex-col md:flex-row">
-      <aside className="border-b border-[var(--ui-border)] bg-[#faf9f7] md:sticky md:top-0 md:h-screen md:w-[232px] md:flex-none md:border-r md:border-b-0">
+      <aside className="border-b border-[var(--ui-border)] bg-[#fafafa] md:sticky md:top-0 md:h-screen md:w-[232px] md:flex-none md:border-r md:border-b-0">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:flex-col md:items-stretch md:py-6">
           <Link href="/studio" className="px-3 font-display text-[22px] leading-none text-ink md:mb-6">
             Blake Johnson

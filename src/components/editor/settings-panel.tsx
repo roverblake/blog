@@ -149,7 +149,7 @@ export function SettingsPanel({ id, title, status, initial, typeOptions, onTypeC
           <img src={imgSrc} alt="" className="aspect-[21/9] w-full object-cover" />
         ) : null}
         <label
-          className="flex min-h-16 cursor-pointer items-center justify-center border border-dashed border-[#b5aea2] text-center text-[15px] text-slate"
+          className="flex min-h-16 cursor-pointer items-center justify-center border border-dashed border-[#b0b0b0] text-center text-[15px] text-slate"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();

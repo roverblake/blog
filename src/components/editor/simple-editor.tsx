@@ -22,7 +22,7 @@ export function SimpleEditor({ initial, onSave, label }: { initial: JSONContent;
     editorProps: { attributes: { class: "article-body", "aria-label": label, spellcheck: "true" } },
     onUpdate: () => setState("dirty"),
   });
-  const btn = "inline-flex min-h-9 items-center px-2 text-[15px] hover:bg-[#efede8]";
+  const btn = "inline-flex min-h-9 items-center px-2 text-[15px] hover:bg-[#eeeeee]";
   return (
     <div className="flex flex-col gap-2">
       <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-1 border border-rule bg-white px-2 py-1">
