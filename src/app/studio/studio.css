@@ -189,3 +189,17 @@
 .studio[data-theme="dark"] .bg-\[\#fff4d6\] { background-color: #3a3020; color: #f0dca8; }
 .studio[data-theme="dark"] .bg-\[\#fde8e4\], .studio[data-theme="dark"] .bg-\[\#fbeeee\], .studio[data-theme="dark"] .bg-\[\#fbe3df\] { background-color: #3a2422; color: #f3c3bc; }
 .studio[data-theme="dark"] .bg-white { background-color: var(--color-white); }
+
+/* Notebook */
+.studio .s-kind { flex: none; display: inline-flex; align-items: center; gap: 6px; width: 80px; font-size: 13px; color: var(--color-slate); }
+.studio .s-kind::before { content: ""; width: 7px; height: 7px; border-radius: 999px; border: 1.5px solid currentColor; }
+.studio .s-kind-literature::before { background: transparent; border-style: solid; opacity: .8; }
+.studio .s-kind-permanent { color: var(--color-ink); }
+.studio .s-kind-permanent::before { background: currentColor; }
+.studio .s-kind-fleeting::before { border-style: dashed; }
+.studio .s-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 999px; font-size: 14px; color: var(--color-ink); background: transparent; cursor: pointer; }
+.studio .s-chip:hover { background: var(--ui-hover); }
+.studio .s-chip-missing { border-style: dashed; color: var(--color-slate); }
+.studio .note-body { min-height: 240px; font-size: 19px; }
+.studio .wiki-link { color: var(--color-navy); border-bottom: 1px solid color-mix(in srgb, var(--color-navy) 35%, transparent); }
+.studio[data-theme="dark"] .note-suggest { background: #262421; }
