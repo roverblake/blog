@@ -19,6 +19,7 @@ import { SettingsPanel, type SettingsInitial, type TypeOption } from "./settings
 import { ThemeToggle } from "@/app/studio/theme-toggle";
 import { createSlash, type SlashBridge, type SlashItem } from "./slash";
 import { GrammarPanel } from "./grammar-panel";
+import { LiveCheck, LiveCheckMenu } from "./live-check";
 import { Icon } from "./icons";
 
 export type EditorInitial = {
@@ -185,6 +186,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
       LinkCard,
       ClickBetweenBlocks,
       TrailingNode,
+      LiveCheck,
       createSlash(slashItems(onError), bridge),
     ],
     [onError],
@@ -195,7 +197,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
     content: initial.content,
     immediatelyRender: false,
     editorProps: {
-      attributes: { class: "article-body", spellcheck: "true", "aria-label": "Post body" },
+      attributes: { class: "article-body", spellcheck: "false", "aria-label": "Post body" },
       handleDrop: (view, event, _slice, moved) => {
         const files = event.dataTransfer?.files;
         if (moved || !files?.length) return false;
@@ -750,6 +752,8 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
           )}
         </div>
       </main>
+
+      {editor && <LiveCheckMenu editor={editor} dictionary={initial.dictionary} />}
 
       {/* Right-hand drawer for post settings and the spelling check */}
       {(

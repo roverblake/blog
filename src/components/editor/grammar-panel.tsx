@@ -13,7 +13,7 @@ import { addDictionaryWord } from "@/app/studio/actions";
  * issues one at a time: Fix / Ignore / Add to dictionary.
  */
 
-type Issue = {
+export type Issue = {
   key: string;
   from: number;
   to: number;
@@ -24,7 +24,7 @@ type Issue = {
 };
 
 let linterPromise: Promise<LocalLinter> | null = null;
-async function getLinter(dictionary: string[]) {
+export async function getLinter(dictionary: string[]) {
   if (!linterPromise) {
     linterPromise = (async () => {
       const { LocalLinter } = await import("harper.js");
@@ -60,7 +60,40 @@ function blockText(block: PMNode, blockPos: number) {
   return { text, pos };
 }
 
-async function findIssues(editor: Editor, linter: LocalLinter, ignored: Set<string>): Promise<Issue[]> {
+type RawLint = { start: number; end: number; message: string; kind: string; suggestions: { text: string; remove: boolean }[] };
+
+/** Results per paragraph text, so unchanged paragraphs aren't checked again. */
+const lintCache = new Map<string, RawLint[]>();
+/** Issues the writer chose to ignore (shared by the panel and the underlines). */
+export const ignoredIssues = new Set<string>();
+
+export function clearLintCache() {
+  lintCache.clear();
+}
+
+async function lintText(linter: LocalLinter, text: string): Promise<RawLint[]> {
+  const hit = lintCache.get(text);
+  if (hit) return hit;
+  const lints: Lint[] = await linter.lint(text, { language: "plaintext" });
+  const raw = lints.map((l) => {
+    const span = l.span();
+    return {
+      start: span.start,
+      end: span.end,
+      message: l.message(),
+      kind: l.lint_kind_pretty(),
+      suggestions: l
+        .suggestions()
+        .slice(0, 4)
+        .map((s) => ({ text: s.get_replacement_text(), remove: s.kind() === 1 })),
+    };
+  });
+  if (lintCache.size > 2000) lintCache.clear();
+  lintCache.set(text, raw);
+  return raw;
+}
+
+export async function findIssues(editor: Editor, linter: LocalLinter, ignored: Set<string> = ignoredIssues): Promise<Issue[]> {
   const issues: Issue[] = [];
   const blocks: { node: PMNode; pos: number }[] = [];
   editor.state.doc.descendants((node, pos) => {
@@ -74,27 +107,14 @@ async function findIssues(editor: Editor, linter: LocalLinter, ignored: Set<stri
     const { text, pos } = blockText(node, blockPos);
     if (!text.trim()) continue;
     const chars = Array.from(text);
-    const lints: Lint[] = await linter.lint(text, { language: "plaintext" });
-    for (const l of lints) {
-      const span = l.span();
-      if (span.start >= pos.length) continue;
-      const from = pos[span.start];
-      const to = span.end > span.start ? pos[span.end - 1] + (chars[span.end - 1]?.length ?? 1) : from;
-      const problem = chars.slice(span.start, span.end).join("");
-      const key = `${text}|${span.start}|${l.message()}`;
+    for (const l of await lintText(linter, text)) {
+      if (l.start >= pos.length) continue;
+      const from = pos[l.start];
+      const to = l.end > l.start ? pos[l.end - 1] + (chars[l.end - 1]?.length ?? 1) : from;
+      const problem = chars.slice(l.start, l.end).join("");
+      const key = `${text}|${l.start}|${l.message}`;
       if (ignored.has(key)) continue;
-      issues.push({
-        key,
-        from,
-        to,
-        problem,
-        message: l.message(),
-        kind: l.lint_kind_pretty(),
-        suggestions: l
-          .suggestions()
-          .slice(0, 4)
-          .map((s) => ({ text: s.get_replacement_text(), remove: s.kind() === 1 })),
-      });
+      issues.push({ key, from, to, problem, message: l.message, kind: l.kind, suggestions: l.suggestions });
     }
   }
   return issues;
@@ -104,7 +124,7 @@ export function GrammarPanel({ editor, dictionary, onClose }: { editor: Editor; 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [index, setIndex] = useState(0);
-  const ignored = useRef(new Set<string>());
+  const ignored = useRef(ignoredIssues);
   const linterRef = useRef<LocalLinter | null>(null);
 
   const check = useCallback(async () => {
@@ -161,6 +181,7 @@ export function GrammarPanel({ editor, dictionary, onClose }: { editor: Editor; 
     const word = current.problem.trim();
     await addDictionaryWord(word);
     await linterRef.current.importWords([word]);
+    clearLintCache();
     await recheck();
   };
 
@@ -179,7 +200,7 @@ export function GrammarPanel({ editor, dictionary, onClose }: { editor: Editor; 
       {status === "error" && <p className="m-0 text-[16px] text-[#8a2a22]">The checker couldn&apos;t start. Try reloading the page.</p>}
 
       {status === "ready" && !current && (
-        <p className="m-0 text-[16px]">No issues found. Your browser&apos;s own spell check still underlines words as you type.</p>
+        <p className="m-0 text-[16px]">No issues found.</p>
       )}
 
       {status === "ready" && current && (

@@ -86,6 +86,16 @@
 }
 .studio .grammar-mark { text-decoration: underline wavy #c0392b; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .studio .grammar-mark-active { background: #fbe3df; }
+.studio .grammar-mark { cursor: pointer; }
+.studio .grammar-mark-style { text-decoration-color: #1f3a68; }
+.studio .check-menu { position: fixed; z-index: 60; width: 320px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-family: var(--ui); font-size: 14px; color: var(--color-ink); }
+.studio .check-menu-msg { margin: 0 0 10px; line-height: 1.4; color: var(--color-slate); }
+.studio .check-menu-fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.studio .check-menu-fix { min-height: 32px; padding: 0 12px; border-radius: 8px; background: var(--color-ink); color: #fff; font-weight: 500; }
+.studio .check-menu-fix:hover { background: #000; }
+.studio .check-menu-actions { display: flex; gap: 14px; border-top: 1px solid var(--ui-border); padding-top: 8px; }
+.studio .check-menu-actions button { color: var(--color-slate); }
+.studio .check-menu-actions button:hover { color: var(--color-navy); }
 .studio .ProseMirror { counter-reset: footnote; }
 .studio .ProseMirror .footnote-ref { counter-increment: footnote; }
 .studio .ProseMirror .footnote-ref::before { content: counter(footnote); }
@@ -177,6 +187,11 @@
 .studio[data-theme="dark"] .s-nav-link { color: #c4c4c4; }
 .studio[data-theme="dark"] .s-nav-link:hover { color: #f2f2f2; }
 .studio[data-theme="dark"] .s-nav-link[aria-current="page"] { background: #2c2c2c; color: #f2f2f2; }
+.studio[data-theme="dark"] .grammar-mark { text-decoration-color: #e0796d; }
+.studio[data-theme="dark"] .grammar-mark-style { text-decoration-color: #9db4dd; }
+.studio[data-theme="dark"] .check-menu { background: #202020; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.studio[data-theme="dark"] .check-menu-fix { background: #ececec; color: #161616; }
+.studio[data-theme="dark"] .check-menu-fix:hover { background: #fff; }
 .studio[data-theme="dark"] .grammar-mark-active { background: #4a2a26; }
 .studio[data-theme="dark"] .ProseMirror .media-tools { background: rgba(32,32,32,.96); border-color: #444444; }
 .studio[data-theme="dark"] .ProseMirror .media-tools button { color: #e4e4e4; }
