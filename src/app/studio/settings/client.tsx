@@ -212,7 +212,6 @@ export function NewsletterBoxForm({ initialCopy, initialOptions }: { initialCopy
 const ORNAMENTS: [Ornament, string][] = [
   ["none", "Plain line"],
   ["fleur", "Fleur-de-lis"],
-  ["cross", "Canterbury cross"],
 ];
 
 /** Choice of emblem in the middle of the line under the site name. */
@@ -223,7 +222,7 @@ export function OrnamentForm({ initial }: { initial: Ornament }) {
   return (
     <fieldset className="mt-2 flex flex-col gap-2">
       <legend className="s-label">Line under the name</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         {ORNAMENTS.map(([key, label]) => (
           <label key={key} className={`flex cursor-pointer flex-col gap-3 rounded-lg border p-3 ${v === key ? "border-ink" : "border-[var(--ui-border)]"}`}>
             <span className="flex items-center gap-2 text-[14px]">

@@ -31,7 +31,7 @@ export default async function SettingsPage() {
       <section className="s-panel flex flex-col gap-3" aria-labelledby="site-h">
         <h2 id="site-h" className="s-panel-title m-0">Site name</h2>
         <SiteIdentityForm initial={site} />
-        <OrnamentForm initial={ornament} />
+        <OrnamentForm initial={ornament === "fleur" ? "fleur" : "none"} />
       </section>
 
       <section className="s-panel flex flex-col gap-3" aria-labelledby="cat-h">
