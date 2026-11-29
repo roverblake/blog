@@ -53,6 +53,7 @@ export default async function NotePage({ params }: { params: Promise<{ id: strin
         sourceId: note.sourceId,
         content: note.content as never,
         archived: !!note.archivedAt,
+        isHub: note.isHub,
       }}
       sources={srcs.map((s) => ({ id: s.id, label: sourceLabel(s) }))}
       titles={titles.filter((t) => t.title && t.id !== note.id).map((t) => t.title)}

@@ -15,6 +15,13 @@
       "when": 1795673897271,
       "tag": "0001_fully_locked",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795920657304,
+      "tag": "0002_tidy_eddie_brock",
+      "breakpoints": true
     }
   ]
 }

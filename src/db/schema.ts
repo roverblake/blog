@@ -302,6 +302,8 @@ export const notes = pgTable(
     content: jsonb("content").notNull().default({ type: "doc", content: [] }),
     contentText: text("content_text").notNull().default(""),
     sourceId: uuid("source_id").references(() => sources.id, { onDelete: "set null" }),
+    /** A hub (structure note): gathers links on one topic; listed at the top of the Notebook. */
+    isHub: boolean("is_hub").notNull().default(false),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     ...timestamps,
   },

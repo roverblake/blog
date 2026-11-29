@@ -383,3 +383,44 @@ export async function startEssayFromDraft(outlineId: string) {
   await db.update(outlines).set({ postId: row.id }).where(eq(outlines.id, outlineId));
   redirect(`/studio/posts/${row.id}`);
 }
+
+/* Zettelkasten habits ------------------------------------------------- */
+
+/** A fleeting note worth keeping: becomes permanent and opens for rewriting. */
+export async function makePermanent(id: string) {
+  await requireAdmin();
+  await db.update(notes).set({ kind: "permanent" }).where(eq(notes.id, id));
+  redirect(`/studio/notebook/${id}`);
+}
+
+/** A fleeting note that has served its purpose: archived (recoverable under Archived notes). */
+export async function doneWithFleeting(id: string) {
+  await requireAdmin();
+  await db.update(notes).set({ archivedAt: new Date() }).where(eq(notes.id, id));
+  revalidatePath("/studio/notebook");
+}
+
+/** Continue a thought: a new permanent note that starts by linking back to this one. */
+export async function writeFollowUp(id: string) {
+  await requireAdmin();
+  const [parent] = await db.select({ title: notes.title }).from(notes).where(eq(notes.id, id));
+  if (!parent?.title.trim()) throw new Error("Give the note a title first.");
+  const content = {
+    type: "doc",
+    content: [
+      { type: "paragraph", content: [{ type: "text", text: `Follows from [[${parent.title.trim()}]].` }] },
+      { type: "paragraph" },
+    ],
+  };
+  const contentText = noteText(content);
+  const [row] = await db.insert(notes).values({ kind: "permanent", content, contentText }).returning({ id: notes.id });
+  await syncLinks(row.id, contentText);
+  redirect(`/studio/notebook/${row.id}`);
+}
+
+export async function setHub(id: string, isHub: boolean) {
+  await requireAdmin();
+  await db.update(notes).set({ isHub }).where(eq(notes.id, id));
+  revalidatePath("/studio/notebook");
+  revalidatePath(`/studio/notebook/${id}`);
+}

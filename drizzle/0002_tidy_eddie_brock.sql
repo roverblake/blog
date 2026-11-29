@@ -1,0 +1,1 @@
+ALTER TABLE "notes" ADD COLUMN "is_hub" boolean DEFAULT false NOT NULL;

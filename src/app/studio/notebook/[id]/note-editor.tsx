@@ -11,10 +11,10 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { addNoteToDraft, deleteNote, newNote, publishNote, saveNote, setArchived } from "../actions";
+import { addNoteToDraft, deleteNote, newNote, publishNote, saveNote, setArchived, setHub, writeFollowUp } from "../actions";
 import { KIND_HINT, KIND_LABEL, NOTE_KINDS, type NoteKind } from "@/lib/notebook-kinds";
 
-type Initial = { id: string; title: string; kind: NoteKind; sourceId: string | null; content: JSONContent; archived: boolean };
+type Initial = { id: string; title: string; kind: NoteKind; sourceId: string | null; content: JSONContent; archived: boolean; isHub: boolean };
 type Ref = { id: string; title: string };
 
 const WIKI = /\[\[([^\[\]\n]{1,200})\]\]/g;
@@ -363,7 +363,29 @@ export function NoteEditor({
         </div>
       )}
 
-      <section className="mt-14 border-t border-[var(--ui-border)] pt-6 text-[14px]">
+      <div className="mt-10 flex flex-wrap items-center gap-3">
+        <form action={writeFollowUp.bind(null, initial.id)}>
+          <button
+            type="submit"
+            className="s-btn"
+            disabled={!title.trim() || state !== "saved"}
+            title={title.trim() ? "Start a new note that continues this thought, linked back here" : "Give this note a title first"}
+          >
+            Write a follow-up
+          </button>
+        </form>
+        <label className="flex items-center gap-2 text-[14px] text-body">
+          <input
+            type="checkbox"
+            defaultChecked={initial.isHub}
+            onChange={(e) => void setHub(initial.id, e.target.checked)}
+            className="h-4 w-4 accent-[var(--color-navy)]"
+          />
+          Hub <span className="text-slate">(gathers links on one topic; shown at the top of the Notebook)</span>
+        </label>
+      </div>
+
+      <section className="mt-8 border-t border-[var(--ui-border)] pt-6 text-[14px]">
         {(links.length > 0 || missing.length > 0) && (
           <div className="mb-6">
             <h2 className="s-panel-title">Links to</h2>
