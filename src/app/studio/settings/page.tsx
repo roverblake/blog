@@ -3,13 +3,15 @@ import { getAboutDoc, getSetting } from "@/lib/settings";
 import { getListOptions, getNewsletterCopy } from "@/lib/newsletter-copy";
 import { getSiteIdentity } from "@/lib/site-identity";
 import { getFooterContent } from "@/lib/footer-content";
-import { AboutEditor, DictionaryList, FooterForm, MailingAddressForm, NewsletterBoxForm, OrnamentForm, SiteIdentityForm } from "./client";
+import { AboutEditor, DictionaryList, FooterForm, MailingAddressForm, NewsletterBoxForm, OrnamentForm, SiteIdentityForm, CategoriesForm } from "./client";
+import { CATEGORY_ORDER, getCategories } from "@/lib/categories";
+import { sql } from "drizzle-orm";
 import type { Ornament } from "@/components/site/fleuron-rule";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [address, about, words, copy, options, site, footer, ornament] = await Promise.all([
+  const [address, about, words, copy, options, site, footer, ornament, cats, typeCounts] = await Promise.all([
     getSetting<string>("mailingAddress", ""),
     getAboutDoc(),
     db.select({ word: schema.dictionaryWords.word }).from(schema.dictionaryWords).orderBy(schema.dictionaryWords.word),
@@ -18,7 +20,10 @@ export default async function SettingsPage() {
     getSiteIdentity(),
     getFooterContent(),
     getSetting<Ornament>("masthead_ornament", "none"),
+    getCategories(),
+    db.select({ type: schema.posts.type, n: sql<number>`count(*)::int` }).from(schema.posts).groupBy(schema.posts.type),
   ]);
+  const countOf = (t: string) => typeCounts.find((c) => c.type === t)?.n ?? 0;
   return (
     <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-6 py-8">
       <h1 className="s-h1">Settings</h1>
@@ -27,6 +32,11 @@ export default async function SettingsPage() {
         <h2 id="site-h" className="s-panel-title m-0">Site name</h2>
         <SiteIdentityForm initial={site} />
         <OrnamentForm initial={ornament} />
+      </section>
+
+      <section className="s-panel flex flex-col gap-3" aria-labelledby="cat-h">
+        <h2 id="cat-h" className="s-panel-title m-0">Categories</h2>
+        <CategoriesForm initial={CATEGORY_ORDER.map((t) => ({ ...cats[t], count: countOf(t) }))} />
       </section>
 
       <section className="s-panel flex flex-col gap-3" aria-labelledby="email-h">

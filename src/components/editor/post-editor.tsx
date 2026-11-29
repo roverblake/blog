@@ -15,7 +15,7 @@ import { Audio, BlockQuoteWithSource, ClickBetweenBlocks, FigureImage, Footnote,
 import { getLinkPreview, getNoteBlocks, listInsertable, type PickItem } from "@/app/studio/link-actions";
 import { parseVideoUrl } from "@/lib/embeds";
 import { PostActions } from "./post-actions";
-import { SettingsPanel, type SettingsInitial } from "./settings-panel";
+import { SettingsPanel, type SettingsInitial, type TypeOption } from "./settings-panel";
 import { ThemeToggle } from "@/app/studio/theme-toggle";
 import { createSlash, type SlashBridge, type SlashItem } from "./slash";
 import { GrammarPanel } from "./grammar-panel";
@@ -31,6 +31,7 @@ export type EditorInitial = {
   publishAtLabel: string | null;
   publicPath: string;
   settings: SettingsInitial;
+  typeOptions: TypeOption[];
   dictionary: string[];
 };
 
@@ -707,7 +708,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
           )}
           {grammarOpen && editor && <GrammarPanel editor={editor} dictionary={initial.dictionary} onClose={() => setGrammarOpen(false)} />}
           <div className={settingsOpen ? "" : "hidden"}>
-            <SettingsPanel id={initial.id} title={ptype === "commonplace" && editor ? titleFromQuote(firstText(editor.getJSON())) : title} status={initial.status} initial={initial.settings} onTypeChange={onTypeChange} />
+            <SettingsPanel id={initial.id} title={ptype === "commonplace" && editor ? titleFromQuote(firstText(editor.getJSON())) : title} status={initial.status} initial={initial.settings} typeOptions={initial.typeOptions} onTypeChange={onTypeChange} />
           </div>
         </aside>
       )}

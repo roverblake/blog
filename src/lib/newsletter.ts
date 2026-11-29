@@ -8,7 +8,8 @@ import { fullDate } from "@/lib/dates";
 import { siteUrl } from "@/lib/env";
 import { getImage } from "@/lib/posts";
 import { getSetting } from "@/lib/settings";
-import { postPath, TYPE_LABEL } from "@/lib/urls";
+import { postPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 const BATCH = 100; // Resend's batch limit
 
@@ -60,6 +61,7 @@ export async function sendPostNewsletter(postId: string) {
   const mailingAddress = await getSetting<string>("mailingAddress", "");
   const from = process.env.EMAIL_FROM ?? "Blake Johnson <onboarding@resend.dev>";
   const subject = post.title || "A new post";
+  const kicker = post.kicker || (await getCategories())[post.type].singular;
 
   const messages = [...byEmail.values()].map((r) => {
     const listName = lists.find((l) => l.slug === r.list)?.name ?? "this newsletter";
@@ -69,7 +71,7 @@ export async function sendPostNewsletter(postId: string) {
     const { html, text } = postEmail({
       base,
       url,
-      kicker: post.kicker || TYPE_LABEL[post.type],
+      kicker,
       title: post.title,
       subtitle: post.subtitle,
       dateLabel: fullDate(post.publishedAt ?? new Date()),

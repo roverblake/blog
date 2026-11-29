@@ -4,7 +4,7 @@ import { PageShell } from "@/components/site/page-shell";
 import { PostRows } from "@/components/site/post-rows";
 import { yearMonth } from "@/lib/dates";
 import { listAllTags, listPosts, POST_TYPES, type PostListItem, type PostType } from "@/lib/posts";
-import { TYPE_PLURAL } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Posts", alternates: { canonical: "/posts" } };
@@ -43,6 +43,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Sear
   const [all, tags] = await Promise.all([listPosts({ type: TYPES, tagSlug: tag, search, limit: 2000 }), listAllTags()]);
   const items = type ? all.filter((p) => p.type === type) : all;
   // Only offer a type once there is writing of that type.
+  const cats = await getCategories();
   const shownTypes = TYPES.filter((t) => t === type || all.some((p) => p.type === t));
   const months = group(items);
 
@@ -76,7 +77,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Sear
             </Link>
             {shownTypes.length > 1 && shownTypes.map((t) => (
               <Link key={t} href={filterHref(t, tag, search)} className={tab(type === t)} aria-current={type === t ? "page" : undefined}>
-                {TYPE_PLURAL[t]}
+                {cats[t].plural}
               </Link>
             ))}
           </nav>

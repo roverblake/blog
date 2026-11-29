@@ -4,12 +4,13 @@ import type { Paragraph } from "@/lib/content/types";
 import { shortDate } from "@/lib/dates";
 import type { Image } from "@/lib/posts";
 import type { posts } from "@/db/schema";
-import { postPath, TYPE_LABEL } from "@/lib/urls";
+import { postPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 type PostMeta = Omit<typeof posts.$inferSelect, "content" | "contentText">;
 
 /** §4 homepage lead story: one centered column, 2:1 image, drop-cap teaser. */
-export function LeadStory({ post, opening, image }: { post: PostMeta; opening: Paragraph | null; image: Image | null }) {
+export async function LeadStory({ post, opening, image }: { post: PostMeta; opening: Paragraph | null; image: Image | null }) {
   const href = postPath(post);
   const date = post.publishedAt ?? post.updatedAt;
 
@@ -30,7 +31,7 @@ export function LeadStory({ post, opening, image }: { post: PostMeta; opening: P
           />
         </Link>
       )}
-      <div className="kicker font-semibold">{post.kicker || TYPE_LABEL[post.type]}</div>
+      <div className="kicker font-semibold">{post.kicker || (await getCategories())[post.type].singular}</div>
       <h2 className="m-0 font-display text-[40px] leading-[1.05] font-normal sm:text-[54px]">
         <Link href={href}>{post.title}</Link>
       </h2>

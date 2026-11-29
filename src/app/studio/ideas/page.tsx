@@ -2,7 +2,7 @@ import { asc, desc, eq, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { db, schema } from "@/db";
 import { dateTime, shortDate } from "@/lib/dates";
-import { TYPE_LABEL } from "@/lib/urls";
+import { CATEGORY_ORDER, getCategories } from "@/lib/categories";
 import { addIdea } from "./actions";
 import { IdeaColumn } from "./idea-column";
 
@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 
 export default async function IdeaBoard() {
   const { ideas, posts } = schema;
+  const cats = await getCategories();
+  const TYPE_LABEL = Object.fromEntries(CATEGORY_ORDER.map((t) => [t, cats[t].singular])) as Record<string, string>;
+  const typeOptions = CATEGORY_ORDER.filter((t) => cats[t].enabled).map((t) => ({ value: t, label: cats[t].singular }));
   const [ideaRows, drafting, ready, published] = await Promise.all([
     db
       .select({
@@ -59,7 +62,7 @@ export default async function IdeaBoard() {
             <input id="idea-desc" name="description" className="s-input text-[14px]" placeholder="One line about it (optional)" />
             <button type="submit" className="s-btn self-start">Add idea</button>
           </form>
-          <IdeaColumn ideas={ideaRows} />
+          <IdeaColumn ideas={ideaRows} types={typeOptions} />
         </section>
 
         <section aria-labelledby="col-drafting" className="flex flex-col gap-3">

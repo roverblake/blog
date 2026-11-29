@@ -6,13 +6,9 @@ import { slugify, TYPE_PATH } from "@/lib/urls";
 
 export type SettingsInitial = PostSettings & { headerImageSrc: string | null; headerImageAlt: string };
 
-const TYPES = [
-  ["essay", "Essay"],
-  ["commonplace", "Note"],
-  ["parish_letter", "Parish letter"],
-] as const;
+export type TypeOption = { value: PostSettings["type"]; label: string };
 
-export function SettingsPanel({ id, title, status, initial, onTypeChange }: { id: string; title: string; status: string; initial: SettingsInitial; onTypeChange?: (t: PostSettings["type"]) => void }) {
+export function SettingsPanel({ id, title, status, initial, typeOptions, onTypeChange }: { id: string; title: string; status: string; initial: SettingsInitial; typeOptions: TypeOption[]; onTypeChange?: (t: PostSettings["type"]) => void }) {
   const [s, setS] = useState<PostSettings>(initial);
   const [tagText, setTagText] = useState(initial.tags.join(", "));
   const [imgSrc, setImgSrc] = useState(initial.headerImageSrc);
@@ -79,8 +75,8 @@ export function SettingsPanel({ id, title, status, initial, onTypeChange }: { id
       <div>
         <label htmlFor="ps-type" className="s-label">Type</label>
         <select id="ps-type" className="s-select" value={s.type} onChange={(e) => { const t = e.target.value as PostSettings["type"]; set("type", t); onTypeChange?.(t); }}>
-          {TYPES.map(([v, l]) => (
-            <option key={v} value={v}>{l}</option>
+          {typeOptions.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
       </div>

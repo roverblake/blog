@@ -9,7 +9,8 @@ import { siteUrl } from "@/lib/env";
 import { parseLinkMeta } from "@/lib/link-meta";
 import { requireAdmin } from "@/lib/session";
 import { getSiteIdentity } from "@/lib/site-identity";
-import { postPath, TYPE_LABEL } from "@/lib/urls";
+import { postPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 const { posts } = schema;
 
@@ -86,7 +87,7 @@ export async function getLinkPreview(raw: string): Promise<LinkPreview | { error
     const slug = url.pathname.split("/").filter(Boolean).pop() ?? "";
     const rows = await db.select().from(posts).where(eq(posts.slug, slug)).limit(1);
     const p = rows[0];
-    if (p) return { href: postPath(p), title: p.title, site: TYPE_LABEL[p.type], author: "" };
+    if (p) return { href: postPath(p), title: p.title, site: (await getCategories())[p.type].singular, author: "" };
     const site = await getSiteIdentity();
     return { href: url.pathname, title: site.title, site: site.title, author: "" };
   }
@@ -106,10 +107,11 @@ export async function listInsertable(q: string): Promise<PickItem[]> {
     .where(and(eq(posts.status, "published"), ne(posts.type, "sermon"), term ? or(ilike(posts.title, like), ilike(posts.contentText, like)) : undefined))
     .orderBy(desc(posts.publishedAt))
     .limit(20);
+  const cats = await getCategories();
   return rows.map((r) => ({
     id: r.id,
     type: r.type,
-    label: TYPE_LABEL[r.type],
+    label: cats[r.type].singular,
     title: r.title,
     href: postPath(r),
     date: r.publishedAt ? r.publishedAt.toISOString() : null,

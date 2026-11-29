@@ -4,6 +4,7 @@ import { PostEditor } from "@/components/editor/post-editor";
 import { dateTime, utcToChicagoLocal } from "@/lib/dates";
 import { getImage, getPostById, getPostTags } from "@/lib/posts";
 import { postPath } from "@/lib/urls";
+import { CATEGORY_ORDER, getCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,10 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
     getImage(post.headerImageId),
     db.select({ word: schema.dictionaryWords.word }).from(schema.dictionaryWords),
   ]);
-  const type = post.type === "sermon" ? "essay" : post.type;
+  const cats = await getCategories();
+  const type = post.type;
+  // Switched-off categories stay listed for a post that already uses one.
+  const typeOptions = CATEGORY_ORDER.filter((t) => cats[t].enabled || t === type).map((t) => ({ value: t, label: cats[t].singular }));
 
   return (
     <PostEditor
@@ -32,6 +36,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
         publishAtLabel: post.publishAt ? dateTime(post.publishAt) : null,
         publicPath: postPath(post),
         dictionary: dict.map((d) => d.word),
+        typeOptions,
         settings: {
           type,
           visibility: post.visibility,

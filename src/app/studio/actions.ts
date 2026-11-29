@@ -14,7 +14,7 @@ const { posts } = schema;
 
 export async function createPost(form: FormData) {
   await requireAdmin();
-  const type = z.enum(["essay", "commonplace", "parish_letter"]).catch("essay").parse(form.get("type"));
+  const type = z.enum(["essay", "commonplace", "parish_letter", "sermon"]).catch("essay").parse(form.get("type"));
   const slug = await uniqueSlug(`untitled-${Date.now().toString(36)}`);
   const [row] = await db
     .insert(posts)
@@ -43,7 +43,7 @@ export async function saveDraft(id: string, input: z.infer<typeof SaveInput>) {
 }
 
 const SettingsInput = z.object({
-  type: z.enum(["essay", "commonplace", "parish_letter"]),
+  type: z.enum(["essay", "commonplace", "parish_letter", "sermon"]),
   visibility: z.enum(["everyone", "subscribers"]),
   fullyLocked: z.boolean(),
   slug: z.string().max(120),

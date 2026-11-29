@@ -9,7 +9,7 @@ import { derived, uniqueSlug } from "@/lib/post-service";
 import { requireAdmin } from "@/lib/session";
 
 const { ideas, posts, outlines, postNotes } = schema;
-const Type = z.enum(["essay", "commonplace", "parish_letter"]);
+const Type = z.enum(["essay", "commonplace", "parish_letter", "sermon"]);
 
 export async function addIdea(form: FormData) {
   await requireAdmin();

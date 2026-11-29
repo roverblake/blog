@@ -2,7 +2,8 @@ import { CiteText } from "@/components/cite-text";
 import Link from "next/link";
 import { monthDay, shortDate } from "@/lib/dates";
 import { withShortQuotes, withThumbs, type PostListItem } from "@/lib/posts";
-import { postPath, TYPE_LABEL } from "@/lib/urls";
+import { postPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 function meta(p: PostListItem, withYear: boolean) {
   const parts: string[] = [];
@@ -19,12 +20,13 @@ function meta(p: PostListItem, withYear: boolean) {
  * instead of a title (Nov 26 amendments).
  */
 export async function PostRows({ items, withYear = false, showType = true }: { items: PostListItem[]; withYear?: boolean; showType?: boolean }) {
+  const cats = await getCategories();
   if (!items.length) return <p className="py-6 text-[18px] text-slate italic">Nothing here yet.</p>;
   const rows = await withThumbs(await withShortQuotes(items));
   return (
     <ul>
       {rows.map((p) => {
-        const line = [showType ? p.kicker || TYPE_LABEL[p.type] : null, meta(p, withYear)].filter(Boolean).join(" · ");
+        const line = [showType ? p.kicker || cats[p.type].singular : null, meta(p, withYear)].filter(Boolean).join(" · ");
         return (
           <li key={p.id} className="border-b border-rule last:border-b-0">
             <Link href={postPath(p)} className="group flex items-start gap-5 py-6 sm:gap-8">
@@ -55,7 +57,8 @@ export async function PostRows({ items, withYear = false, showType = true }: { i
 }
 
 /** "More to read": three items with label, title and italic subtitle. */
-export function MoreToRead({ items }: { items: PostListItem[] }) {
+export async function MoreToRead({ items }: { items: PostListItem[] }) {
+  const cats = await getCategories();
   if (!items.length) return null;
   return (
     <section className="mx-auto mt-6 box-border max-w-site px-6 pb-16" aria-labelledby="more-heading">
@@ -65,7 +68,7 @@ export function MoreToRead({ items }: { items: PostListItem[] }) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-x-10">
         {items.map((p) => (
           <Link key={p.id} href={postPath(p)} className="flex flex-col gap-1.5 py-4.5">
-            <span className="text-[13px] uppercase tracking-[0.18em] text-label">{p.kicker || TYPE_LABEL[p.type]}</span>
+            <span className="text-[13px] uppercase tracking-[0.18em] text-label">{p.kicker || cats[p.type].singular}</span>
             <span className="font-caslon text-[21px] leading-[1.25]">{p.title}</span>
             {p.subtitle && <span className="text-[17px] text-slate italic">{p.subtitle}</span>}
           </Link>

@@ -4,7 +4,7 @@ import type { JSONContent } from "@tiptap/core";
 import { useState, useTransition } from "react";
 import { removeDictionaryWord } from "@/app/studio/actions";
 import { SimpleEditor } from "@/components/editor/simple-editor";
-import { saveAbout, saveFooter, saveMailingAddress, saveNewsletterBox, saveOrnament, saveSiteIdentity } from "./actions";
+import { saveAbout, saveFooter, saveMailingAddress, saveNewsletterBox, saveCategories, saveOrnament, saveSiteIdentity } from "./actions";
 import { OrnamentRule, type Ornament } from "@/components/site/fleuron-rule";
 
 export function MailingAddressForm({ initial }: { initial: string }) {
@@ -249,5 +249,72 @@ export function OrnamentForm({ initial }: { initial: Ornament }) {
       </div>
       <span role="status" className="text-[14px] text-slate">{saved ? "Saved. The home page shows it now." : ""}</span>
     </fieldset>
+  );
+}
+
+type Cat = { type: "essay" | "parish_letter" | "commonplace" | "sermon"; singular: string; plural: string; enabled: boolean; path: string; count: number };
+
+/** Rename categories and switch them on or off. Web addresses stay fixed so links never break. */
+export function CategoriesForm({ initial }: { initial: Cat[] }) {
+  const [cats, setCats] = useState(initial);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const set = (i: number, patch: Partial<Cat>) => {
+    setCats(cats.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+    setMsg(null);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-[14px] text-slate">
+        The name of each kind of post, as readers see it (above titles, on index pages, in emails). Switching one off hides it from “New post” and the Posts tabs; posts already written in it stay online.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-[15px]">
+          <thead>
+            <tr className="text-[13px] text-slate">
+              <th className="py-2 pr-3 font-normal">On</th>
+              <th className="py-2 pr-3 font-normal">One post is called</th>
+              <th className="py-2 pr-3 font-normal">The list is called</th>
+              <th className="py-2 font-normal">Web address</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cats.map((c, i) => (
+              <tr key={c.type} className="border-t border-[var(--ui-border)]">
+                <td className="py-2 pr-3">
+                  <input type="checkbox" aria-label={`${c.plural} on`} checked={c.enabled} onChange={(e) => set(i, { enabled: e.target.checked })} className="h-4 w-4 accent-[var(--color-navy)]" />
+                </td>
+                <td className="py-2 pr-3">
+                  <input aria-label={`Name for one ${c.singular}`} className="s-input" maxLength={60} value={c.singular} onChange={(e) => set(i, { singular: e.target.value })} />
+                </td>
+                <td className="py-2 pr-3">
+                  <input aria-label={`Name for the ${c.plural} list`} className="s-input" maxLength={60} value={c.plural} onChange={(e) => set(i, { plural: e.target.value })} />
+                </td>
+                <td className="py-2 whitespace-nowrap text-slate">
+                  /{c.path} <span className="text-[13px]">· {c.count} {c.count === 1 ? "post" : "posts"}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          className="s-btn s-btn-primary"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const payload = Object.fromEntries(cats.map((c) => [c.type, { singular: c.singular, plural: c.plural, enabled: c.enabled }]));
+              const r = await saveCategories(payload);
+              setMsg(r.ok ? { ok: true, text: "Saved" } : { ok: false, text: r.error ?? "Couldn't save." });
+            })
+          }
+        >
+          Save categories
+        </button>
+        {msg && <span role="status" className={`text-[15px] ${msg.ok ? "text-slate" : "text-[#a03328]"}`}>{msg.text}</span>}
+      </div>
+    </div>
   );
 }

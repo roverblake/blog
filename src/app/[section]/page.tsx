@@ -7,7 +7,8 @@ import { PostRows } from "@/components/site/post-rows";
 import { NoteStream } from "@/components/site/note-stream";
 import { listNotes, listPosts, viewablePost } from "@/lib/posts";
 import { getViewer } from "@/lib/viewer";
-import { TYPE_PLURAL, typeFromPath } from "@/lib/urls";
+import { typeFromPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ type Params = Promise<{ section: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const type = typeFromPath((await params).section);
-  return type ? { title: TYPE_PLURAL[type], alternates: { canonical: `/${(await params).section}` } } : {};
+  return type ? { title: (await getCategories())[type].plural, alternates: { canonical: `/${(await params).section}` } } : {};
 }
 
 /** Index pages: /essays, /notes, /letters, /sermons. Notes show as a stream. */
@@ -36,7 +37,7 @@ export default async function SectionIndex({ params }: { params: Params }) {
       <main className={`mx-auto flex ${isNotes ? "max-w-reading" : "max-w-lead"} flex-col gap-12 px-6 pt-12 pb-16`}>
         <section aria-labelledby="index-heading">
           <div className="section-label">
-            <h1 id="index-heading">{TYPE_PLURAL[type]}</h1>
+            <h1 id="index-heading">{(await getCategories())[type].plural}</h1>
             <Link href="/posts">All posts</Link>
           </div>
           {isNotes ? (

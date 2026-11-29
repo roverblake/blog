@@ -109,3 +109,15 @@ export async function saveOrnament(value: unknown) {
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+export async function saveCategories(input: unknown) {
+  await requireAdmin();
+  const row = z.object({ singular: z.string().trim().max(60), plural: z.string().trim().max(60), enabled: z.boolean() });
+  const data = z
+    .object({ essay: row, parish_letter: row, commonplace: row, sermon: row })
+    .parse(input);
+  if (!Object.values(data).some((c) => c.enabled)) return { ok: false, error: "Keep at least one category switched on." };
+  await setSetting("categories", data);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

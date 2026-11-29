@@ -5,7 +5,8 @@ import type { Doc } from "@/lib/content/types";
 import { fullDate, longDate } from "@/lib/dates";
 import type { Image, PostListItem } from "@/lib/posts";
 import type { posts } from "@/db/schema";
-import { postPath, TYPE_LABEL } from "@/lib/urls";
+import { postPath } from "@/lib/urls";
+import { getCategories } from "@/lib/categories";
 import { MoreToRead } from "./post-rows";
 import { SubscriberGate } from "./subscriber-gate";
 import { NewsletterBox } from "./newsletter-box";
@@ -18,7 +19,7 @@ export type PostMeta = Omit<typeof posts.$inferSelect, "content" | "contentText"
  * gated document (see viewablePost), so text past the paywall line cannot
  * reach readers without access. Also used by the Studio preview.
  */
-export function PostArticle({
+export async function PostArticle({
   post,
   doc,
   truncated,
@@ -34,7 +35,7 @@ export function PostArticle({
   more: PostListItem[];
 }) {
   const date = post.publishedAt ?? post.publishAt ?? post.updatedAt;
-  const kicker = post.kicker || TYPE_LABEL[post.type];
+  const kicker = post.kicker || (await getCategories())[post.type].singular;
   const minutes = readingMinutes(post.wordCount);
 
   // Notes have no title: the date, then the note itself (Nov 26 amendment).

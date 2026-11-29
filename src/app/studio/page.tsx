@@ -3,16 +3,17 @@ import Link from "next/link";
 import { db, schema } from "@/db";
 import { dateTime, shortDate } from "@/lib/dates";
 import { readingMinutes } from "@/lib/content/text";
-import { TYPE_LABEL } from "@/lib/urls";
+import { CATEGORY_ORDER, getCategories } from "@/lib/categories";
 import { createPost } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const STATUSES = ["draft", "scheduled", "published"] as const;
-const TYPES = ["essay", "commonplace", "parish_letter"] as const;
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; type?: string }> }) {
   const sp = await searchParams;
+  const cats = await getCategories();
+  const TYPES = CATEGORY_ORDER.filter((t) => cats[t].enabled);
   const { posts } = schema;
   const where: SQL[] = [];
   if (sp.q) {
@@ -50,7 +51,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <select id="new-type" name="type" className="s-select w-auto">
             {TYPES.map((t) => (
               <option key={t} value={t}>
-                {TYPE_LABEL[t]}
+                {cats[t].singular}
               </option>
             ))}
           </select>
@@ -88,7 +89,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <option value="">All</option>
             {TYPES.map((t) => (
               <option key={t} value={t}>
-                {TYPE_LABEL[t]}
+                {cats[t].singular}
               </option>
             ))}
           </select>
@@ -133,7 +134,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <td className="px-4 py-3">
                   <span className={`s-badge s-badge-${r.status}`}>{r.status}</span>
                 </td>
-                <td className="px-4 py-3 text-slate">{TYPE_LABEL[r.type]}</td>
+                <td className="px-4 py-3 text-slate">{cats[r.type].singular}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-slate">
                   {r.status === "scheduled" && r.publishAt
                     ? dateTime(r.publishAt)

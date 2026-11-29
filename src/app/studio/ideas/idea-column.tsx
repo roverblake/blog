@@ -6,7 +6,7 @@ import { deleteIdea, gatherNotes, reorderIdeas, startWriting, updateIdea } from 
 
 type Idea = { id: string; title: string; description: string | null; outlineId: string | null; notes: number };
 
-export function IdeaColumn({ ideas: initial }: { ideas: Idea[] }) {
+export function IdeaColumn({ ideas: initial, types }: { ideas: Idea[]; types: { value: string; label: string }[] }) {
   const [ideas, setIdeas] = useState(initial);
   useEffect(() => setIdeas(initial), [initial]);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -72,10 +72,10 @@ export function IdeaColumn({ ideas: initial }: { ideas: Idea[] }) {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <form action={startWriting.bind(null, it.id)} className="flex items-center gap-1">
                   <label className="sr-only" htmlFor={`type-${it.id}`}>Kind of post</label>
-                  <select id={`type-${it.id}`} name="type" defaultValue="essay" className="s-select min-h-8 w-auto py-0 text-[13px]">
-                    <option value="essay">Essay</option>
-                    <option value="commonplace">Note</option>
-                    <option value="parish_letter">Letter</option>
+                  <select id={`type-${it.id}`} name="type" defaultValue={types[0]?.value ?? "essay"} className="s-select min-h-8 w-auto py-0 text-[13px]">
+                    {types.map((t) => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
                   </select>
                   <button type="submit" className="s-btn s-btn-primary min-h-8" title={it.notes ? "Starts the post with your gathered notes, in order" : "Starts a new post with this title"}>
                     Start writing
