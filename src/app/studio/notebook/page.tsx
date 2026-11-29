@@ -100,6 +100,9 @@ export default async function Notebook({
               )}
             </Link>
           )}
+          <Link href="/studio/notebook/drafts" className="s-btn">
+            Drafts
+          </Link>
           <Link href="/studio/notebook/sources" className="s-btn">
             Sources
           </Link>

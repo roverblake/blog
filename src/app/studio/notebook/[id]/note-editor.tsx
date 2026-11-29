@@ -11,7 +11,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { deleteNote, newNote, publishNote, saveNote, setArchived } from "../actions";
+import { addNoteToDraft, deleteNote, newNote, publishNote, saveNote, setArchived } from "../actions";
 import { KIND_HINT, KIND_LABEL, NOTE_KINDS, type NoteKind } from "@/lib/notebook-kinds";
 
 type Initial = { id: string; title: string; kind: NoteKind; sourceId: string | null; content: JSONContent; archived: boolean };
@@ -72,6 +72,8 @@ export function NoteEditor({
   missing: initialMissing,
   backlinks,
   publicVersions,
+  drafts,
+  inDrafts,
 }: {
   initial: Initial;
   sources: { id: string; label: string }[];
@@ -80,6 +82,8 @@ export function NoteEditor({
   missing: string[];
   backlinks: { id: string; label: string; kind: NoteKind; snippet: string }[];
   publicVersions: { id: string; title: string; status: string }[];
+  drafts: Ref[];
+  inDrafts: Ref[];
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial.title);
@@ -402,6 +406,40 @@ export function NoteEditor({
             ))}
           </ul>
         )}
+
+        <div className="mt-6">
+          <h2 className="s-panel-title">Drafts</h2>
+          {inDrafts.length > 0 && (
+            <p className="mb-2">
+              In{" "}
+              {inDrafts.map((d, i) => (
+                <span key={d.id}>
+                  {i > 0 && ", "}
+                  <Link href={`/studio/notebook/drafts/${d.id}`} className="text-ink underline">
+                    {d.title}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
+          <form action={addNoteToDraft.bind(null, initial.id)} className="flex max-w-[460px] gap-2">
+            <label htmlFor="to-draft" className="sr-only">
+              Add to a draft
+            </label>
+            <select id="to-draft" name="draft" defaultValue={drafts[0]?.id ?? "new"} className="s-select">
+              {drafts.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
+                </option>
+              ))}
+              <option value="new">New draft…</option>
+            </select>
+            <button type="submit" className="s-btn whitespace-nowrap">
+              Add to a draft
+            </button>
+          </form>
+          <p className="mt-1 text-[13px] text-slate">Gather notes in order, then start an essay post or a paper.</p>
+        </div>
 
         {publicVersions.length > 0 && (
           <div className="mt-6">

@@ -268,3 +268,118 @@ export async function dismissHighlights(form: FormData) {
   if (ids.length) await db.update(schema.highlights).set({ status: "dismissed" }).where(inArray(schema.highlights.id, ids));
   revalidatePath("/studio/notebook", "layout");
 }
+
+/* Drafts: permanent notes put in order, on the way to an essay or paper ---- */
+
+const { outlines, outlineItems } = schema;
+
+async function nextPosition(outlineId: string) {
+  const [r] = await db
+    .select({ max: sql<number>`coalesce(max(${outlineItems.position}), -1)::int` })
+    .from(outlineItems)
+    .where(eq(outlineItems.outlineId, outlineId));
+  return (r?.max ?? -1) + 1;
+}
+
+function touchDraft(id: string) {
+  revalidatePath(`/studio/notebook/drafts/${id}`);
+  revalidatePath("/studio/notebook/drafts");
+}
+
+export async function createDraft(form: FormData) {
+  await requireAdmin();
+  const title = z.string().trim().max(300).catch("").parse(form.get("title") ?? "") || "Untitled draft";
+  const [row] = await db.insert(outlines).values({ title }).returning({ id: outlines.id });
+  redirect(`/studio/notebook/drafts/${row.id}`);
+}
+
+/** From a note: add it to an existing draft, or to a new one ("new"). Stays on the note. */
+export async function addNoteToDraft(noteId: string, form: FormData) {
+  await requireAdmin();
+  let outlineId = String(form.get("draft") ?? "");
+  if (outlineId === "new") {
+    const [n] = await db.select({ title: notes.title }).from(notes).where(eq(notes.id, noteId));
+    const [row] = await db.insert(outlines).values({ title: n?.title ? `Draft: ${n.title}` : "Untitled draft" }).returning({ id: outlines.id });
+    outlineId = row.id;
+  }
+  if (!/^[0-9a-f-]{36}$/.test(outlineId)) return;
+  const [dupe] = await db
+    .select({ id: outlineItems.id })
+    .from(outlineItems)
+    .where(and(eq(outlineItems.outlineId, outlineId), eq(outlineItems.noteId, noteId)));
+  if (!dupe) await db.insert(outlineItems).values({ outlineId, noteId, position: await nextPosition(outlineId) });
+  revalidatePath(`/studio/notebook/${noteId}`);
+  touchDraft(outlineId);
+}
+
+/** On the draft page: add a note (by id) or a section heading (text). */
+export async function addToDraft(outlineId: string, form: FormData) {
+  await requireAdmin();
+  const noteId = z.string().uuid().nullable().catch(null).parse(form.get("noteId") || null);
+  const text = z.string().trim().max(300).catch("").parse(form.get("heading") ?? "");
+  if (!noteId && !text) return;
+  if (noteId) {
+    const [dupe] = await db
+      .select({ id: outlineItems.id })
+      .from(outlineItems)
+      .where(and(eq(outlineItems.outlineId, outlineId), eq(outlineItems.noteId, noteId)));
+    if (dupe) return;
+  }
+  await db.insert(outlineItems).values({ outlineId, noteId, text: noteId ? "" : text, position: await nextPosition(outlineId) });
+  touchDraft(outlineId);
+}
+
+/** Save a new order (all item ids, top to bottom). */
+export async function reorderDraft(outlineId: string, ids: string[]) {
+  await requireAdmin();
+  const clean = z.array(z.string().uuid()).max(500).parse(ids);
+  for (const [i, id] of clean.entries()) {
+    await db.update(outlineItems).set({ position: i }).where(and(eq(outlineItems.id, id), eq(outlineItems.outlineId, outlineId)));
+  }
+  touchDraft(outlineId);
+}
+
+export async function removeDraftItem(outlineId: string, itemId: string) {
+  await requireAdmin();
+  await db.delete(outlineItems).where(and(eq(outlineItems.id, itemId), eq(outlineItems.outlineId, outlineId)));
+  touchDraft(outlineId);
+}
+
+export async function renameDraftItem(outlineId: string, itemId: string, text: string) {
+  await requireAdmin();
+  await db
+    .update(outlineItems)
+    .set({ text: z.string().trim().max(300).parse(text) })
+    .where(and(eq(outlineItems.id, itemId), eq(outlineItems.outlineId, outlineId)));
+  touchDraft(outlineId);
+}
+
+export async function renameDraft(outlineId: string, title: string) {
+  await requireAdmin();
+  await db.update(outlines).set({ title: z.string().trim().max(300).parse(title) || "Untitled draft" }).where(eq(outlines.id, outlineId));
+  touchDraft(outlineId);
+}
+
+export async function deleteDraft(outlineId: string) {
+  await requireAdmin();
+  await db.delete(outlines).where(eq(outlines.id, outlineId));
+  redirect("/studio/notebook/drafts");
+}
+
+/** Copy the draft, in order, into a new essay post. The notes stay as they are. */
+export async function startEssayFromDraft(outlineId: string) {
+  await requireAdmin();
+  const { draftDoc } = await import("@/lib/drafts");
+  const built = await draftDoc(outlineId, { noteTitles: false });
+  if (!built) throw new Error("Draft not found");
+  const content = built.doc;
+  const title = built.draft.title.replace(/^Draft:\s*/, "");
+  const slug = await uniqueSlug(title || `essay-${Date.now().toString(36)}`);
+  const [row] = await db
+    .insert(posts)
+    .values({ type: "essay", slug, title, content, ...derived(content), emailLists: ["essays"] })
+    .returning({ id: posts.id });
+  if (built.noteIds.length) await db.insert(postNotes).values(built.noteIds.map((noteId) => ({ postId: row.id, noteId }))).onConflictDoNothing();
+  await db.update(outlines).set({ postId: row.id }).where(eq(outlines.id, outlineId));
+  redirect(`/studio/posts/${row.id}`);
+}
