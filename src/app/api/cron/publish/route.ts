@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { publishDuePosts } from "@/lib/post-service";
+import { maybeSyncZotero } from "@/lib/zotero";
 
 /**
  * Called every few minutes by the Railway cron service (scripts/cron-publish.mjs).
@@ -12,7 +13,9 @@ async function handle(req: Request) {
   }
   const published = await publishDuePosts();
   if (published) revalidatePath("/", "layout");
-  return Response.json({ published });
+  // The same timer also pulls new Zotero highlights, at most every half hour.
+  const zotero = await maybeSyncZotero();
+  return Response.json({ published, zotero });
 }
 
 export const POST = handle;

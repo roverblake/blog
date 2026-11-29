@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -196,4 +196,75 @@ export async function startReview(sourceId: string) {
     .returning({ id: posts.id });
   if (lit.length) await db.insert(postNotes).values(lit.map((n) => ({ postId: row.id, noteId: n.id }))).onConflictDoNothing();
   redirect(`/studio/posts/${row.id}`);
+}
+
+/* Zotero ------------------------------------------------------------- */
+
+export async function syncZoteroNow(): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  const { syncZotero, ZoteroError } = await import("@/lib/zotero");
+  try {
+    const r = await syncZotero();
+    revalidatePath("/studio/notebook", "layout");
+    const parts = [`${r.added} new ${r.added === 1 ? "highlight" : "highlights"}`];
+    if (r.removed) parts.push(`${r.removed} removed`);
+    return { ok: true, message: `Synced: ${parts.join(", ")}.` };
+  } catch (e) {
+    return { ok: false, message: e instanceof ZoteroError ? e.message : "Couldn't reach Zotero. Try again in a minute." };
+  }
+}
+
+export async function findInZotero(q: string) {
+  await requireAdmin();
+  const { searchZotero, ZoteroError } = await import("@/lib/zotero");
+  const query = z.string().trim().min(2).max(200).safeParse(q);
+  if (!query.success) return { items: [], error: null };
+  try {
+    return { items: await searchZotero(query.data), error: null };
+  } catch (e) {
+    return { items: [], error: e instanceof ZoteroError ? e.message : "Couldn't reach Zotero." };
+  }
+}
+
+export async function addFromZotero(key: string) {
+  await requireAdmin();
+  const { importZoteroItem } = await import("@/lib/zotero");
+  const id = await importZoteroItem(z.string().regex(/^[A-Z0-9]{8}$/).parse(key));
+  redirect(`/studio/notebook/sources/${id}`);
+}
+
+function highlightIds(form: FormData) {
+  return form.getAll("h").map(String).filter((v) => /^[0-9a-f-]{36}$/.test(v));
+}
+
+/** Turn checked highlights (one source) into a literature note, quoted, ready for your own words. */
+export async function noteFromHighlights(form: FormData) {
+  await requireAdmin();
+  const ids = highlightIds(form);
+  if (!ids.length) return;
+  const hs = await db.select().from(schema.highlights).where(inArray(schema.highlights.id, ids)).orderBy(asc(schema.highlights.createdAt));
+  const sourceId = hs[0].sourceId;
+  const blocks: unknown[] = [];
+  for (const h of hs) {
+    if (h.text) {
+      const quote = h.page ? `${h.text} (p. ${h.page})` : h.text;
+      blocks.push({ type: "blockquote", content: [{ type: "paragraph", content: [{ type: "text", text: quote }] }] });
+    }
+    if (h.comment) blocks.push({ type: "paragraph", content: [{ type: "text", text: h.comment }] });
+  }
+  blocks.push({ type: "paragraph" });
+  const content = { type: "doc", content: blocks };
+  const [row] = await db
+    .insert(notes)
+    .values({ kind: "literature", sourceId, content, contentText: noteText(content) })
+    .returning({ id: notes.id });
+  await db.update(schema.highlights).set({ status: "processed", noteId: row.id }).where(inArray(schema.highlights.id, ids));
+  redirect(`/studio/notebook/${row.id}`);
+}
+
+export async function dismissHighlights(form: FormData) {
+  await requireAdmin();
+  const ids = highlightIds(form);
+  if (ids.length) await db.update(schema.highlights).set({ status: "dismissed" }).where(inArray(schema.highlights.id, ids));
+  revalidatePath("/studio/notebook", "layout");
 }

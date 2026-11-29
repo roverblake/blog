@@ -69,7 +69,7 @@ highlights, outlines, ideas/board state, calendar entries, sermons and series.
 ## Stage 2: Notebook (Zettelkasten)
 
 First slice built Nov 28, 2026: capture, three kinds, sources, [[links]] and backlinks,
-"Make a public note", "Start a review draft". Still to do: graph view, Zotero import, note tags.
+"Make a public note", "Start a review draft". Zotero highlights inbox added the same night. Still to do (only if wanted): graph view, note tags.
 
 - Note cards: fleeting, literature, and permanent.
 - `[[links]]` between notes, automatic backlinks, and a graph view.

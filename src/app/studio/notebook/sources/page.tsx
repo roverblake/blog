@@ -4,6 +4,8 @@ import { db, schema } from "@/db";
 import { sourceAuthors } from "@/lib/notebook";
 import { createSource } from "../actions";
 import { SourceFields } from "../source-form";
+import { zoteroConfigured } from "@/lib/zotero";
+import { ZoteroSearch } from "../zotero-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +53,20 @@ export default async function Sources() {
         </ul>
       )}
 
+      {zoteroConfigured() && (
+        <section className="s-panel mb-6">
+          <h2 className="s-panel-title">Add from Zotero</h2>
+          <ZoteroSearch />
+        </section>
+      )}
+
+      {!zoteroConfigured() && (
+        <p className="mb-4 text-[14px] text-slate">
+          Use Zotero? <Link href="/studio/notebook/inbox" className="underline hover:text-ink">Connect it</Link> to add sources and highlights from your library.
+        </p>
+      )}
       <section id="add" className="s-panel">
-        <h2 className="s-panel-title">Add a source</h2>
+        <h2 className="s-panel-title">{zoteroConfigured() ? "Or add one by hand" : "Add a source"}</h2>
         <form action={createSource} className="flex flex-col gap-4">
           <SourceFields />
           <div>
