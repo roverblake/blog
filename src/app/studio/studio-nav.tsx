@@ -6,6 +6,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const LINKS = [
   ["/studio", "Posts"],
+  ["/studio/ideas", "Ideas"],
   ["/studio/notebook", "Notebook"],
   ["/studio/subscribers", "Subscribers"],
   ["/studio/settings", "Settings"],

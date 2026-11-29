@@ -58,8 +58,8 @@ export default async function Notebook({
         sourceYear: sources.year,
         sourceAuthors: sources.authors,
         isHub: notes.isHub,
-        backlinks: sql<number>`(select count(*)::int from ${noteLinks} where ${noteLinks.toNoteId} = ${notes.id})`,
-        outlinks: sql<number>`(select count(*)::int from ${noteLinks} where ${noteLinks.fromNoteId} = ${notes.id})`,
+        backlinks: sql<number>`(select count(*)::int from ${noteLinks} where ${noteLinks.toNoteId} = "notes"."id")`,
+        outlinks: sql<number>`(select count(*)::int from ${noteLinks} where ${noteLinks.fromNoteId} = "notes"."id")`,
       })
       .from(notes)
       .leftJoin(sources, eq(sources.id, notes.sourceId))

@@ -203,3 +203,10 @@
 .studio .note-body { min-height: 240px; font-size: 19px; }
 .studio .wiki-link { cursor: pointer; color: var(--color-navy); border-bottom: 1px solid color-mix(in srgb, var(--color-navy) 35%, transparent); }
 .studio[data-theme="dark"] .note-suggest { background: #262421; }
+
+/* Idea board */
+.studio .s-col-title { display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--ui-border); font-size: 14px; font-weight: 600; color: var(--color-ink); }
+.studio .s-col-title span { font-weight: 400; color: var(--color-slate); }
+.studio .s-card { display: block; padding: 12px 14px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--color-white); font-size: 15px; }
+.studio a.s-card:hover { background: var(--ui-hover); }
+.studio .s-empty { font-size: 14px; font-style: italic; color: var(--color-slate); }
