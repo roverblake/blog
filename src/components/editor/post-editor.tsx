@@ -16,6 +16,7 @@ import { getLinkPreview, getNoteBlocks, listInsertable, type PickItem } from "@/
 import { parseVideoUrl } from "@/lib/embeds";
 import { PostActions } from "./post-actions";
 import { SettingsPanel, type SettingsInitial } from "./settings-panel";
+import { ThemeToggle } from "@/app/studio/theme-toggle";
 import { createSlash, type SlashBridge, type SlashItem } from "./slash";
 import { GrammarPanel } from "./grammar-panel";
 import { Icon } from "./icons";
@@ -392,6 +393,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle iconOnly className="s-btn" />
             <button type="button" className="s-btn" onClick={() => { setSettingsOpen((o) => !o); setGrammarOpen(false); }} aria-expanded={settingsOpen}>
               Settings
             </button>

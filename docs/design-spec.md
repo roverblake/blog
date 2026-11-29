@@ -215,3 +215,5 @@ Subscriber posts say so everywhere: the home lead story's byline ends "· Subscr
 
 ### Amendment: editor toolbar and side panel (Nov 27, 2026) — Studio only
 Spelling & grammar is now an icon button ("abc" with a tick) in the editor toolbar, after the list buttons, instead of a word in the top bar. Post settings and the spelling check open in a panel that slides in from the right; on wide screens (1280px and up) the page shifts left so the writing stays visible beside it.
+
+- **2026-11-28 — Studio dark mode.** Studio (dashboard and editor) has a dark theme: warm near-black background, off-white text, muted navy accents. Toggle is "Dark mode / Light mode" in the Studio menu and a sun/moon icon in the editor top bar. Default follows the computer's setting; the choice is remembered per device. The public site stays white.

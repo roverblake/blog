@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./theme-toggle";
 
 const LINKS = [
   ["/studio", "Posts"],
@@ -36,6 +37,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="s-nav-link text-slate md:mt-6">
             View site ↗
           </Link>
+          <ThemeToggle className="s-nav-link gap-2 text-slate" />
         </div>
       </aside>
       <div className="min-w-0 flex-1 bg-white">{children}</div>
