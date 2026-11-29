@@ -7,6 +7,7 @@ import type { Image, PostListItem } from "@/lib/posts";
 import type { posts } from "@/db/schema";
 import { postPath } from "@/lib/urls";
 import { getCategories } from "@/lib/categories";
+import { ESV_NOTICE, quotesEsv } from "@/lib/scripture";
 import { MoreToRead } from "./post-rows";
 import { SubscriberGate } from "./subscriber-gate";
 import { NewsletterBox } from "./newsletter-box";
@@ -44,11 +45,12 @@ export async function PostArticle({
       <article>
         <div className="mx-auto max-w-reading px-6 pt-14 sm:pt-20">
           <div className="text-[13px] uppercase tracking-[0.26em] text-slate sm:text-[14px]">
-            {post.kicker || "Note"} · <time dateTime={date.toISOString()}>{longDate(date)}</time>
+            {post.kicker || (await getCategories()).commonplace.singular} · <time dateTime={date.toISOString()}>{longDate(date)}</time>
           </div>
         </div>
         <div className="article-body note-body mx-auto max-w-reading px-6 pt-6 pb-6">
           <ArticleBody doc={doc} dropCap={false} fadeLast={truncated} />
+          {!truncated && quotesEsv(doc) && <p className="esv-notice">{ESV_NOTICE}</p>}
           {truncated && <SubscriberGate list="essays" returnTo={postPath(post)} />}
           {tags.length > 0 && (
             <div className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-4.5 text-[17px] leading-normal">
@@ -115,6 +117,7 @@ export async function PostArticle({
 
       <div className="article-body mx-auto max-w-reading px-6 pt-12 pb-6">
         <ArticleBody doc={doc} dropCap={post.type === "essay"} fadeLast={truncated} />
+        {!truncated && quotesEsv(doc) && <p className="esv-notice">{ESV_NOTICE}</p>}
 
         {truncated && <SubscriberGate list={post.type === "parish_letter" ? "parish" : "essays"} returnTo={postPath(post)} />}
 

@@ -562,3 +562,6 @@
     border: 0;
   }
 }
+
+/* ESV copyright notice under posts that quote the ESV (required by Crossway) */
+.esv-notice { margin-top: 2.5rem; font-size: 14px; line-height: 1.5; font-style: italic; color: var(--color-slate); }

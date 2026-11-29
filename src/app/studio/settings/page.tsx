@@ -6,6 +6,7 @@ import { getFooterContent } from "@/lib/footer-content";
 import { AboutEditor, DictionaryList, FooterForm, MailingAddressForm, NewsletterBoxForm, OrnamentForm, SiteIdentityForm, CategoriesForm } from "./client";
 import { CATEGORY_ORDER, getCategories } from "@/lib/categories";
 import { sql } from "drizzle-orm";
+import { esvAvailable } from "@/lib/scripture";
 import type { Ornament } from "@/components/site/fleuron-rule";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,25 @@ export default async function SettingsPage() {
       <section className="s-panel flex flex-col gap-3" aria-labelledby="cat-h">
         <h2 id="cat-h" className="s-panel-title m-0">Categories</h2>
         <CategoriesForm initial={CATEGORY_ORDER.map((t) => ({ ...cats[t], count: countOf(t) }))} />
+      </section>
+
+      <section className="s-panel flex flex-col gap-3" aria-labelledby="scripture-h">
+        <h2 id="scripture-h" className="s-panel-title m-0">Scripture</h2>
+        <p className="m-0 text-[15px]">
+          In the editor, press the book icon (or type <code>/scripture</code>), type a reference such as John 3:16–18, and press Enter. The passage goes in as a block quote with its source line.
+        </p>
+        {esvAvailable() ? (
+          <p className="m-0 text-[15px] text-slate">ESV is connected. Posts that quote it show Crossway&apos;s copyright line at the end, as their terms require.</p>
+        ) : (
+          <div className="text-[15px] leading-[1.6]">
+            <p className="m-0 mb-2 text-slate">Right now lookups use the King James Version. To use the ESV (free, about five minutes):</p>
+            <ol className="m-0 ml-5 list-decimal space-y-1">
+              <li>Go to <a className="underline" href="https://api.esv.org/" target="_blank" rel="noreferrer">api.esv.org</a>, create an account, and choose <strong>Create an API Application</strong>.</li>
+              <li>Name it “Blake Johnson”, describe it as a personal blog, and submit. Copy the <strong>key</strong> it gives you.</li>
+              <li>In Railway, open the web service → <strong>Variables</strong>, add <code>ESV_API_KEY</code>, and paste the key as its value.</li>
+            </ol>
+          </div>
+        )}
       </section>
 
       <section className="s-panel flex flex-col gap-3" aria-labelledby="email-h">

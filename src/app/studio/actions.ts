@@ -141,3 +141,15 @@ export async function removeDictionaryWord(word: string) {
   await requireAdmin();
   await db.delete(schema.dictionaryWords).where(eq(schema.dictionaryWords.word, word));
 }
+
+/** Scripture lookup for the editor's "Scripture" insert. */
+export async function getScripture(reference: string, version: "ESV" | "KJV") {
+  await requireAdmin();
+  const { lookupPassage, ScriptureError, esvAvailable } = await import("@/lib/scripture");
+  try {
+    const p = await lookupPassage(z.string().max(80).parse(reference), version === "KJV" ? "KJV" : "ESV");
+    return { ok: true as const, passage: p, esv: esvAvailable() };
+  } catch (e) {
+    return { ok: false as const, error: e instanceof ScriptureError ? e.message : "Couldn't look that up. Try again in a moment.", esv: esvAvailable() };
+  }
+}

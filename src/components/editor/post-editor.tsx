@@ -8,7 +8,7 @@ import StarterKit from "@tiptap/starter-kit";
 import type { SuggestionProps } from "@tiptap/suggestion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { saveDraft, uploadImage } from "@/app/studio/actions";
+import { getScripture, saveDraft, uploadImage } from "@/app/studio/actions";
 import { countWords, readingMinutes } from "@/lib/content/text";
 import { TrailingNode } from "@tiptap/extensions";
 import { Audio, BlockQuoteWithSource, ClickBetweenBlocks, EmDash, FigureImage, Footnote, LinkCard, PullQuote, Paywall, Video } from "./extensions";
@@ -78,6 +78,7 @@ function slashItems(onError: (m: string) => void): SlashItem[] {
     { title: "Video", hint: "YouTube or Vimeo link", run: (e, r) => { del(e, r).run(); window.dispatchEvent(new CustomEvent("editor-embed", { detail: "video" })); } },
     { title: "Audio", hint: "Upload or link a recording", run: (e, r) => { del(e, r).run(); window.dispatchEvent(new CustomEvent("editor-embed", { detail: "audio" })); } },
     { title: "Link preview", hint: "An article, shown as a reference", run: (e, r) => { del(e, r).run(); window.dispatchEvent(new CustomEvent("editor-embed", { detail: "link" })); } },
+    { title: "Scripture", hint: "Look up a passage by reference", run: (e, r) => { del(e, r).run(); window.dispatchEvent(new CustomEvent("editor-embed", { detail: "scripture" })); } },
     { title: "From my site", hint: "A past post or note", run: (e, r) => { del(e, r).run(); window.dispatchEvent(new CustomEvent("editor-embed", { detail: "pick" })); } },
     { title: "Footnote", hint: "Numbered note", run: (e, r) => del(e, r).insertFootnote("").run() },
     { title: "Paywall line", hint: "Subscribers only below", run: (e, r) => del(e, r).setPaywall().run() },
@@ -130,13 +131,13 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
   const [grammarOpen, setGrammarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [embed, setEmbed] = useState<"video" | "audio" | "link" | "pick" | null>(null);
+  const [embed, setEmbed] = useState<"video" | "audio" | "link" | "pick" | "scripture" | null>(null);
   const [picks, setPicks] = useState<PickItem[]>([]);
   const [linkBusy, setLinkBusy] = useState(false);
   const [embedValue, setEmbedValue] = useState("");
   const [uploadingAudio, setUploadingAudio] = useState(false);
   useEffect(() => {
-    const on = (e: Event) => { setEmbedValue(""); setEmbed((e as CustomEvent<"video" | "audio" | "link" | "pick">).detail); };
+    const on = (e: Event) => { setEmbedValue(""); setEmbed((e as CustomEvent<"video" | "audio" | "link" | "pick" | "scripture">).detail); };
     window.addEventListener("editor-embed", on);
     return () => window.removeEventListener("editor-embed", on);
   }, []);
@@ -450,6 +451,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
             <button type="button" className={tb} aria-label="Link" title="Link (⌘K)" aria-pressed={!!st?.link} onClick={openLink}><Icon name="link" /></button>
             <button type="button" className={tb} aria-label="Image" title="Image" onClick={run((e) => pickImage(e, onError))}><Icon name="image" /></button>
             <button type="button" className={tb} aria-label="Block quote" title="Quote" aria-pressed={!!st?.blockquote} onClick={run((e) => e.chain().focus().toggleBlockquote().run())}><Icon name="quote" /></button>
+            <button type="button" className={tb} aria-label="Scripture" title="Scripture: look up a passage" onClick={() => { setEmbedValue(""); setEmbed("scripture"); }}><Icon name="book" /></button>
             {sep}
             <button type="button" className={tb} aria-label="Bulleted list" title="Bulleted list" aria-pressed={!!st?.bullet} onClick={run((e) => e.chain().focus().toggleBulletList().run())}><Icon name="bullets" /></button>
             <button type="button" className={tb} aria-label="Numbered list" title="Numbered list" aria-pressed={!!st?.ordered} onClick={run((e) => e.chain().focus().toggleOrderedList().run())}><Icon name="numbers" /></button>
@@ -467,6 +469,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
                     ["Audio", "Upload or link", () => { setEmbedValue(""); setEmbed("audio"); }],
                     ["Link preview", "Article as a reference", () => { setEmbedValue(""); setEmbed("link"); }],
                     ["From my site", "A past post or note", () => { setEmbedValue(""); setEmbed("pick"); }],
+                    ["Scripture", "Look up a passage", () => { setEmbedValue(""); setEmbed("scripture"); }],
                     ["Divider", "· · ·", (e: Editor) => e.chain().focus().setHorizontalRule().run()],
                     ["Pull quote", "Centered between rules", (e: Editor) => e.chain().focus().setPullQuote().run()],
                     ["Footnote", "Numbered note", insertFootnote],
@@ -507,6 +510,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
             <button type="button" className="s-btn" onClick={() => { setLinkValue(""); editor?.chain().focus().unsetLink().run(); setLinkOpen(false); }}>Remove link</button>
           </div>
         )}
+        {embed === "scripture" && <ScriptureBar editor={editor} onClose={() => setEmbed(null)} />}
         {embed === "link" && (
           <div className="flex flex-wrap items-center justify-center gap-2 border-b border-rule px-6 py-2">
             <label htmlFor="link-url" className="text-[15px] text-slate">Paste the article&apos;s link</label>
@@ -751,6 +755,56 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Type a reference, press Enter: the passage goes in as a block quote with its source line, e.g. "John 3:16–18 (ESV)". */
+function ScriptureBar({ editor, onClose }: { editor: Editor | null; onClose: () => void }) {
+  const [ref, setRef] = useState("");
+  const [version, setVersion] = useState<"ESV" | "KJV">(() => (typeof window !== "undefined" && localStorage.getItem("scripture-version") === "KJV" ? "KJV" : "ESV"));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const insert = async () => {
+    if (!editor || !ref.trim()) return;
+    setBusy(true);
+    setMsg(null);
+    const r = await getScripture(ref.trim(), version);
+    setBusy(false);
+    if (!r.ok) return setMsg(r.error);
+    const p = r.passage;
+    const paras = p.paragraphs.map((t) => ({
+      type: "paragraph",
+      content: t.split("\n").flatMap((line, i) => [...(i ? [{ type: "hardBreak" }] : []), { type: "text", text: line }]),
+    }));
+    const cite = `${p.reference.replace(/(\d)-(\d)/g, "$1–$2")} (${p.version})`;
+    editor.chain().focus().insertContent([{ type: "blockquote", attrs: { cite }, content: paras }, { type: "paragraph" }]).run();
+    if (version === "ESV" && p.version === "KJV") setMsg("Inserted from the King James Version: the ESV needs a free key (see Settings → Scripture).");
+    else onClose();
+  };
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2 border-b border-rule px-6 py-2">
+      <label htmlFor="scripture-ref" className="text-[15px] text-slate">Scripture</label>
+      <input
+        id="scripture-ref"
+        autoFocus
+        className="s-input max-w-[280px]"
+        value={ref}
+        placeholder="e.g. John 3:16–18 or Ps 23"
+        onChange={(e) => setRef(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") { e.preventDefault(); void insert(); }
+          if (e.key === "Escape") onClose();
+        }}
+      />
+      <label htmlFor="scripture-version" className="sr-only">Translation</label>
+      <select id="scripture-version" className="s-select w-auto" value={version} onChange={(e) => { const v = e.target.value as "ESV" | "KJV"; setVersion(v); localStorage.setItem("scripture-version", v); }}>
+        <option value="ESV">ESV</option>
+        <option value="KJV">KJV</option>
+      </select>
+      <button type="button" className="s-btn" disabled={busy || !ref.trim()} onClick={() => void insert()}>{busy ? "Looking up…" : "Insert"}</button>
+      <button type="button" className="s-btn" onClick={onClose}>Cancel</button>
+      {msg && <p role="status" className="basis-full text-center text-[14px] text-slate">{msg}</p>}
     </div>
   );
 }

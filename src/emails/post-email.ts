@@ -120,6 +120,8 @@ export function postEmail(opts: {
   headerCaption: string | null;
   doc: Doc;
   mailingAddress: string;
+  /** e.g. the ESV copyright notice, when the post quotes the ESV */
+  notice?: string | null;
   listName: string;
   unsubscribeListUrl: string;
   unsubscribeAllUrl: string;
@@ -137,6 +139,7 @@ ${opts.headerImage ? `<div style="margin-bottom:24px;"><img src="${e(opts.header
   const footnotes = notes.length
     ? `<div style="margin-top:12px;border-top:1px solid ${S.ink};padding-top:10px;font-size:15px;line-height:1.5;color:${S.body};"><div style="font-size:12px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;margin-bottom:6px;">Notes</div><ol style="margin:0;padding-left:20px;">${notes.map((n) => `<li>${e(n)}</li>`).join("")}</ol></div>`
     : "";
+  const notice = opts.notice ? `<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:${S.slate};">${e(opts.notice)}</p>` : "";
   const button = `<p style="margin:24px 0 8px;text-align:center;">${emailButton(opts.url, "Read on the website")}</p>`;
   const footer = `
 <p style="margin:0 0 8px;">Blake Johnson${opts.mailingAddress ? `<br>${e(opts.mailingAddress).replace(/\n/g, "<br>")}` : ""}</p>
@@ -155,7 +158,7 @@ ${opts.headerImage ? `<div style="margin-bottom:24px;"><img src="${e(opts.header
     `Unsubscribe from everything: ${opts.unsubscribeAllUrl}`,
   ].join("\n");
 
-  return { html: emailShell(header + body + footnotes + button, footer), text: textBody };
+  return { html: emailShell(header + body + footnotes + notice + button, footer), text: textBody };
 }
 
 /** Source line with book titles in italics. */

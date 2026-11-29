@@ -10,6 +10,7 @@ import { getImage } from "@/lib/posts";
 import { getSetting } from "@/lib/settings";
 import { postPath } from "@/lib/urls";
 import { getCategories } from "@/lib/categories";
+import { ESV_NOTICE, quotesEsv } from "@/lib/scripture";
 
 const BATCH = 100; // Resend's batch limit
 
@@ -79,6 +80,7 @@ export async function sendPostNewsletter(postId: string) {
       headerCaption: post.headerCaption,
       doc: asDoc(post.content),
       mailingAddress,
+      notice: quotesEsv(post.content) ? ESV_NOTICE : null,
       listName,
       unsubscribeListUrl: unsubList,
       unsubscribeAllUrl: unsubAll,
