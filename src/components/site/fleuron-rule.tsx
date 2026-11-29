@@ -31,3 +31,36 @@ export function TaperedRule({ className = "" }: { className?: string }) {
     />
   );
 }
+
+/**
+ * A Canterbury cross: four arms that widen toward the rim, each with a
+ * triangular inset, around a small square. Drawn simply so it reads at 20px.
+ */
+export function CanterburyCross({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" className={className} fill="currentColor">
+      {[0, 90, 180, 270].map((r) => (
+        <g key={r} transform={`rotate(${r} 20 20)`}>
+          <path d="M16.4 16.4 L10 2.6 Q20 0.4 30 2.6 L23.6 16.4 Z" />
+          <path d="M16.6 5 L23.4 5 L20 12.4 Z" fill="var(--color-white)" />
+        </g>
+      ))}
+      <rect x="16" y="16" width="8" height="8" />
+    </svg>
+  );
+}
+
+export type Ornament = "none" | "fleur" | "cross";
+
+/** The masthead rule, tapered at both ends, with an optional emblem at its centre. */
+export function OrnamentRule({ ornament, className = "" }: { ornament: Ornament; className?: string }) {
+  if (ornament === "none") return <TaperedRule className={className} />;
+  const line = "h-[1.5px] flex-1";
+  return (
+    <div role="separator" className={`mx-auto flex w-full max-w-[560px] items-center gap-4 text-ink ${className}`}>
+      <span className={`${line} bg-[linear-gradient(90deg,transparent,var(--color-ink)_60%)]`} />
+      {ornament === "fleur" ? <FleurDeLis className="h-[22px] w-[22px] shrink-0" /> : <CanterburyCross className="h-[24px] w-[24px] shrink-0" />}
+      <span className={`${line} bg-[linear-gradient(90deg,var(--color-ink)_40%,transparent)]`} />
+    </div>
+  );
+}

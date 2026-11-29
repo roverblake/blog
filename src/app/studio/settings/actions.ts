@@ -102,3 +102,10 @@ export async function saveNewsletterBox(input: unknown) {
   revalidatePath("/subscribe");
   return { ok: true };
 }
+
+export async function saveOrnament(value: unknown) {
+  await requireAdmin();
+  await setSetting("masthead_ornament", z.enum(["none", "fleur", "cross"]).parse(value));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

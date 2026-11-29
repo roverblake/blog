@@ -3,12 +3,13 @@ import { getAboutDoc, getSetting } from "@/lib/settings";
 import { getListOptions, getNewsletterCopy } from "@/lib/newsletter-copy";
 import { getSiteIdentity } from "@/lib/site-identity";
 import { getFooterContent } from "@/lib/footer-content";
-import { AboutEditor, DictionaryList, FooterForm, MailingAddressForm, NewsletterBoxForm, SiteIdentityForm } from "./client";
+import { AboutEditor, DictionaryList, FooterForm, MailingAddressForm, NewsletterBoxForm, OrnamentForm, SiteIdentityForm } from "./client";
+import type { Ornament } from "@/components/site/fleuron-rule";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [address, about, words, copy, options, site, footer] = await Promise.all([
+  const [address, about, words, copy, options, site, footer, ornament] = await Promise.all([
     getSetting<string>("mailingAddress", ""),
     getAboutDoc(),
     db.select({ word: schema.dictionaryWords.word }).from(schema.dictionaryWords).orderBy(schema.dictionaryWords.word),
@@ -16,6 +17,7 @@ export default async function SettingsPage() {
     getListOptions(),
     getSiteIdentity(),
     getFooterContent(),
+    getSetting<Ornament>("masthead_ornament", "none"),
   ]);
   return (
     <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-6 py-8">
@@ -24,6 +26,7 @@ export default async function SettingsPage() {
       <section className="s-panel flex flex-col gap-3" aria-labelledby="site-h">
         <h2 id="site-h" className="s-panel-title m-0">Site name</h2>
         <SiteIdentityForm initial={site} />
+        <OrnamentForm initial={ornament} />
       </section>
 
       <section className="s-panel flex flex-col gap-3" aria-labelledby="email-h">

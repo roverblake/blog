@@ -4,7 +4,8 @@ import type { JSONContent } from "@tiptap/core";
 import { useState, useTransition } from "react";
 import { removeDictionaryWord } from "@/app/studio/actions";
 import { SimpleEditor } from "@/components/editor/simple-editor";
-import { saveAbout, saveFooter, saveMailingAddress, saveNewsletterBox, saveSiteIdentity } from "./actions";
+import { saveAbout, saveFooter, saveMailingAddress, saveNewsletterBox, saveOrnament, saveSiteIdentity } from "./actions";
+import { OrnamentRule, type Ornament } from "@/components/site/fleuron-rule";
 
 export function MailingAddressForm({ initial }: { initial: string }) {
   const [value, setValue] = useState(initial);
@@ -205,5 +206,48 @@ export function NewsletterBoxForm({ initialCopy, initialOptions }: { initialCopy
       </div>
       <p className="m-0 text-[14px] text-slate">If you hide every choice, the signup box disappears from the home page.</p>
     </div>
+  );
+}
+
+const ORNAMENTS: [Ornament, string][] = [
+  ["none", "Plain line"],
+  ["fleur", "Fleur-de-lis"],
+  ["cross", "Canterbury cross"],
+];
+
+/** Choice of emblem in the middle of the line under the site name. */
+export function OrnamentForm({ initial }: { initial: Ornament }) {
+  const [v, setV] = useState<Ornament>(initial);
+  const [saved, setSaved] = useState(false);
+  const [, start] = useTransition();
+  return (
+    <fieldset className="mt-2 flex flex-col gap-2">
+      <legend className="s-label">Line under the name</legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {ORNAMENTS.map(([key, label]) => (
+          <label key={key} className={`flex cursor-pointer flex-col gap-3 rounded-lg border p-3 ${v === key ? "border-ink" : "border-[var(--ui-border)]"}`}>
+            <span className="flex items-center gap-2 text-[14px]">
+              <input
+                type="radio"
+                name="ornament"
+                checked={v === key}
+                onChange={() => {
+                  setV(key);
+                  setSaved(false);
+                  start(async () => {
+                    await saveOrnament(key);
+                    setSaved(true);
+                  });
+                }}
+                className="accent-[var(--color-navy)]"
+              />
+              {label}
+            </span>
+            <OrnamentRule ornament={key} className="my-2" />
+          </label>
+        ))}
+      </div>
+      <span role="status" className="text-[14px] text-slate">{saved ? "Saved. The home page shows it now." : ""}</span>
+    </fieldset>
   );
 }
