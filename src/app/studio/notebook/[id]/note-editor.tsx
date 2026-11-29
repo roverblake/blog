@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { addNoteToDraft, deleteNote, newNote, publishNote, saveNote, setArchived, setHub, writeFollowUp } from "../actions";
+import { EmDash } from "@/components/editor/extensions";
 import { KIND_HINT, KIND_LABEL, NOTE_KINDS, type NoteKind } from "@/lib/notebook-kinds";
 
 type Initial = { id: string; title: string; kind: NoteKind; sourceId: string | null; content: JSONContent; archived: boolean; isHub: boolean };
@@ -117,6 +118,7 @@ export function NoteEditor({
       StarterKit.configure({ heading: { levels: [2] }, codeBlock: false, code: false, link: { openOnClick: false } }),
       Placeholder.configure({ placeholder: "Write the note… type [[ to link another note" }),
       WikiLinks((t) => openRef.current(t)),
+      EmDash,
     ],
     content: initial.content,
     editorProps: {

@@ -4,7 +4,7 @@ import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
-import { BlockQuoteWithSource, FigureImage, PullQuote } from "./extensions";
+import { BlockQuoteWithSource, EmDash, FigureImage, PullQuote } from "./extensions";
 
 /** A smaller editor for pages like About: same look, fewer tools, explicit Save. */
 export function SimpleEditor({ initial, onSave, label }: { initial: JSONContent; onSave: (doc: JSONContent) => Promise<unknown>; label: string }) {
@@ -16,6 +16,7 @@ export function SimpleEditor({ initial, onSave, label }: { initial: JSONContent;
       BlockQuoteWithSource,
       PullQuote,
       FigureImage,
+      EmDash,
     ],
     content: initial,
     editorProps: { attributes: { class: "article-body", "aria-label": label, spellcheck: "true" } },

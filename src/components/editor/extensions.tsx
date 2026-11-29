@@ -1,7 +1,7 @@
 "use client";
 
 import { citeParts } from "@/lib/content/cite";
-import { Extension, mergeAttributes, Node } from "@tiptap/core";
+import { Extension, mergeAttributes, Node, textInputRule } from "@tiptap/core";
 import Blockquote from "@tiptap/extension-blockquote";
 import { NodeSelection, Plugin, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
@@ -592,5 +592,13 @@ export const ClickBetweenBlocks = Extension.create({
         },
       }),
     ];
+  },
+});
+
+/** Typing two hyphens makes an em dash (—). Backspace right after turns it back into "--". */
+export const EmDash = Extension.create({
+  name: "emDash",
+  addInputRules() {
+    return [textInputRule({ find: /--$/, replace: "—" })];
   },
 });

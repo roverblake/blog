@@ -233,3 +233,5 @@ Spelling & grammar is now an icon button ("abc" with a tick) in the editor toolb
 - **2026-11-28 — Categories in Settings.** Settings → Categories lists Essays, Letters to the Parish, Notes and Sermons. Each has an On switch, the name for one post (used above titles, in emails, in RSS) and the name for the list (index page heading, Posts tabs, and the masthead "Notes" link). An empty name falls back to the default. Switching a category off hides it from "New post", the idea board and the editor's Type menu (a post already in it keeps it); its posts stay online. Sermons start switched off. Web addresses (/essays, /letters, /notes, /sermons) stay fixed so links never break. Adding brand-new categories is not supported yet. Saved as setting `categories`.
 
 - **2026-11-29 — Canterbury cross withdrawn.** The cross option is removed; "Line under the name" offers Plain line (default) or Fleur-de-lis. A saved "cross" value shows the plain line.
+
+- **2026-11-29 — Em dash.** In every editor (posts, notes, About page), typing two hyphens (--) becomes an em dash (—); Backspace right after restores the hyphens.

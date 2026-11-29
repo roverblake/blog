@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { saveDraft, uploadImage } from "@/app/studio/actions";
 import { countWords, readingMinutes } from "@/lib/content/text";
 import { TrailingNode } from "@tiptap/extensions";
-import { Audio, BlockQuoteWithSource, ClickBetweenBlocks, FigureImage, Footnote, LinkCard, PullQuote, Paywall, Video } from "./extensions";
+import { Audio, BlockQuoteWithSource, ClickBetweenBlocks, EmDash, FigureImage, Footnote, LinkCard, PullQuote, Paywall, Video } from "./extensions";
 import { getLinkPreview, getNoteBlocks, listInsertable, type PickItem } from "@/app/studio/link-actions";
 import { parseVideoUrl } from "@/lib/embeds";
 import { PostActions } from "./post-actions";
@@ -171,6 +171,7 @@ export function PostEditor({ initial }: { initial: EditorInitial }) {
         blockquote: false,
         link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
       }),
+      EmDash,
       Placeholder.configure({ placeholder: "Begin writing… (type / for images, quotes, footnotes and the paywall line)" }),
       BlockQuoteWithSource,
       Paywall,
