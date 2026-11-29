@@ -201,5 +201,5 @@
 .studio .s-chip:hover { background: var(--ui-hover); }
 .studio .s-chip-missing { border-style: dashed; color: var(--color-slate); }
 .studio .note-body { min-height: 240px; font-size: 19px; }
-.studio .wiki-link { color: var(--color-navy); border-bottom: 1px solid color-mix(in srgb, var(--color-navy) 35%, transparent); }
+.studio .wiki-link { cursor: pointer; color: var(--color-navy); border-bottom: 1px solid color-mix(in srgb, var(--color-navy) 35%, transparent); }
 .studio[data-theme="dark"] .note-suggest { background: #262421; }

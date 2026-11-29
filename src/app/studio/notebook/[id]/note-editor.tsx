@@ -25,14 +25,14 @@ function wikiDecorations(doc: PMNode) {
     if (!node.isText || !node.text) return;
     for (const m of node.text.matchAll(WIKI)) {
       const from = pos + (m.index ?? 0);
-      decos.push(Decoration.inline(from, from + m[0].length, { class: "wiki-link", "data-title": m[1].trim(), title: "⌘-click to open" }));
+      decos.push(Decoration.inline(from, from + m[0].length, { class: "wiki-link", "data-title": m[1].trim(), title: "Click to open" }));
     }
   });
   return DecorationSet.create(doc, decos);
 }
 
-/** Shows [[Title]] as a link inside the editor; ⌘-click (Ctrl-click) opens it. */
-function WikiLinks(open: (title: string) => void) {
+/** Shows [[Title]] as a link inside the editor; a click opens that note (Shift-click to place the cursor instead). */
+function WikiLinks(open: (title: string) => boolean) {
   return Extension.create({
     name: "wikiLinks",
     addProseMirrorPlugins() {
@@ -49,9 +49,9 @@ function WikiLinks(open: (title: string) => void) {
             },
             handleClick(_view, _pos, event) {
               const el = (event.target as HTMLElement).closest?.(".wiki-link") as HTMLElement | null;
-              if (el && (event.metaKey || event.ctrlKey)) {
-                open(el.dataset.title ?? "");
-                return true;
+              if (el && !event.shiftKey && !event.altKey && event.button === 0) {
+                // Let the [[ suggestions finish if the link is still being typed.
+                if (open(el.dataset.title ?? "")) return true;
               }
               return false;
             },
@@ -100,7 +100,9 @@ export function NoteEditor({
 
   const openTitle = (t: string) => {
     const hit = linksRef.current.find((l) => l.title.toLowerCase() === t.toLowerCase());
-    if (hit) router.push(`/studio/notebook/${hit.id}`);
+    if (!hit) return false;
+    router.push(`/studio/notebook/${hit.id}`);
+    return true;
   };
   const openRef = useRef(openTitle);
   openRef.current = openTitle;
@@ -151,8 +153,14 @@ export function NoteEditor({
     const before = $from.parent.textBetween(0, $from.parentOffset, undefined, "￼");
     const m = before.match(/\[\[([^\[\]\n]{0,80})$/);
     if (!m) return setSuggest(null);
+    // Cursor inside a link that's already finished: no suggestions.
+    const rest = $from.parent.textBetween($from.parentOffset, $from.parent.content.size, undefined, "￼");
+    if (/^[^\[\]\n]*\]\]/.test(rest)) return setSuggest(null);
     const q = m[1].toLowerCase();
-    const items = titlesRef.current.filter((t) => t.toLowerCase().includes(q)).slice(0, 7);
+    const items = titlesRef.current
+      .filter((t) => t.toLowerCase().includes(q))
+      .sort((a, b) => Number(!a.toLowerCase().startsWith(q)) - Number(!b.toLowerCase().startsWith(q)))
+      .slice(0, 7);
     const c = ed.view.coordsAtPos($from.pos);
     setSuggest({ query: m[1], items, index: 0, top: c.bottom + 6, left: c.left });
   }
@@ -161,9 +169,12 @@ export function NoteEditor({
     const ed = editorRef.current;
     const s = suggestRef.current;
     if (!ed || !s) return;
-    const to = ed.state.selection.from;
-    const after = ed.state.doc.textBetween(to, Math.min(to + 2, ed.state.doc.content.size), undefined, "￼");
-    ed.chain().focus().insertContentAt({ from: to - s.query.length, to: after === "]]" ? to + 2 : to }, `${t}]]`).run();
+    const { $from } = ed.state.selection;
+    const to = $from.pos;
+    // Replace any rest of the title and closing ]] already typed after the cursor.
+    const rest = $from.parent.textBetween($from.parentOffset, $from.parent.content.size, undefined, "￼");
+    const tail = rest.match(/^[^\[\]\n]*\]\]/)?.[0].length ?? 0;
+    ed.chain().focus().insertContentAt({ from: to - s.query.length, to: to + tail }, `${t}]]`).run();
     setSuggest(null);
   }
 
@@ -203,6 +214,18 @@ export function NoteEditor({
     }, 900);
     return () => clearTimeout(t);
   }, [dirty, title, kind, sourceId, initial.id]);
+
+  // Leaving the note (a link, the back arrow) before autosave fires: save on the way out.
+  const latest = useRef({ title, kind, sourceId, state });
+  latest.current = { title, kind, sourceId, state };
+  useEffect(() => {
+    const ed = editorRef;
+    return () => {
+      const l = latest.current;
+      if (l.state !== "dirty" || !ed.current) return;
+      void saveNote(initial.id, { title: l.title, kind: l.kind, sourceId: l.sourceId, content: JSON.parse(JSON.stringify(ed.current.getJSON())) });
+    };
+  }, [initial.id]);
 
   const statusText = state === "saving" ? "Saving…" : state === "dirty" ? "Unsaved changes" : state === "error" ? "Not saved" : "Saved";
 
