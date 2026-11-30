@@ -8,15 +8,36 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
  * set; otherwise a local folder (MEDIA_DIR, default ./.media), which also
  * works with a Railway volume mounted at that path.
  */
-const bucket = process.env.S3_BUCKET;
+const clean = (v: string | undefined) => (v ?? "").trim();
+const isPlaceholder = (v: string) => !v || v.includes("...") || v.includes("…") || /^<.*>$/.test(v);
+
+/** Plain-language problem with the bucket settings, or null if they look usable. */
+function bucketProblem(): string | null {
+  if (!clean(process.env.S3_BUCKET)) return null;
+  const bad: string[] = [];
+  const endpoint = clean(process.env.S3_ENDPOINT);
+  if (isPlaceholder(endpoint) || !/^https?:\/\/[^\s.]+\.[^\s]+$/.test(endpoint)) bad.push("S3_ENDPOINT");
+  if (isPlaceholder(clean(process.env.S3_BUCKET))) bad.push("S3_BUCKET");
+  if (isPlaceholder(clean(process.env.S3_ACCESS_KEY_ID))) bad.push("S3_ACCESS_KEY_ID");
+  if (isPlaceholder(clean(process.env.S3_SECRET_ACCESS_KEY))) bad.push("S3_SECRET_ACCESS_KEY");
+  const region = clean(process.env.S3_REGION);
+  if (region && !/^[a-z0-9-]+$/.test(region)) bad.push("S3_REGION");
+  if (!bad.length) return null;
+  return `The image bucket settings in Railway look incomplete (${bad.join(", ")}), so the bucket isn't being used. Copy the real values from the bucket's Credentials tab into the web service's Variables (S3_REGION can simply be auto).`;
+}
+
+const bucketIssue = bucketProblem();
+if (bucketIssue) console.error(bucketIssue);
+/** Use the bucket only when its settings are real; otherwise fall back to the folder/volume. */
+const bucket = bucketIssue ? "" : clean(process.env.S3_BUCKET);
 const localDir = path.resolve(process.env.MEDIA_DIR ?? ".media");
 
 let client: S3Client | null = null;
 function s3() {
   if (!client) {
     client = new S3Client({
-      endpoint: process.env.S3_ENDPOINT,
-      region: process.env.S3_REGION ?? "auto",
+      endpoint: clean(process.env.S3_ENDPOINT),
+      region: clean(process.env.S3_REGION) || "auto",
       forcePathStyle: true,
       credentials: {
         accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "",
@@ -47,12 +68,16 @@ export async function putObject(key: string, body: Buffer, contentType: string) 
 
 export async function getObject(key: string): Promise<{ body: Buffer; contentType: string } | null> {
   safeKey(key);
-  try {
-    if (bucket) {
+  if (bucket) {
+    try {
       const res = await s3().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
       const bytes = await res.Body!.transformToByteArray();
       return { body: Buffer.from(bytes), contentType: res.ContentType ?? "application/octet-stream" };
+    } catch {
+      // Not in the bucket: it may be an older upload saved to the folder/volume.
     }
+  }
+  try {
     const body = await readFile(path.join(localDir, key));
     const ext = path.extname(key).slice(1);
     const types: Record<string, string> = {
@@ -72,6 +97,7 @@ export async function getObject(key: string): Promise<{ body: Buffer; contentTyp
  * Returns a plain-language warning for the Studio, or null when all is well.
  */
 export async function storageWarning(): Promise<string | null> {
+  if (bucketIssue) return bucketIssue;
   if (bucket) return null;
   const onRailway = !!process.env.RAILWAY_ENVIRONMENT_NAME || !!process.env.RAILWAY_PROJECT_ID;
   if (!onRailway) return null;

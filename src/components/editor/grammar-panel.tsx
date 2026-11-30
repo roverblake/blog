@@ -170,6 +170,9 @@ export function GrammarPanel({ editor, dictionary, onClose }: { editor: Editor; 
     await recheck();
   };
 
+  const [custom, setCustom] = useState("");
+  useEffect(() => setCustom(current?.problem ?? ""), [current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const ignore = async () => {
     if (!current) return;
     ignored.current.add(current.key);
@@ -221,6 +224,24 @@ export function GrammarPanel({ editor, dictionary, onClose }: { editor: Editor; 
               ))}
             </div>
           )}
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (custom.trim() && custom !== current.problem) fix({ text: custom, remove: false });
+            }}
+          >
+            <input
+              className="s-input"
+              aria-label="Change to"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              placeholder="Type your own correction"
+            />
+            <button type="submit" className="s-btn" disabled={!custom.trim() || custom === current.problem}>
+              Change
+            </button>
+          </form>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="s-btn" onClick={ignore}>
               Ignore

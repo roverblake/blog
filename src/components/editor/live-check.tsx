@@ -138,6 +138,11 @@ export function LiveCheckMenu({ editor, dictionary }: { editor: Editor; dictiona
 
   if (!open) return null;
   const { issue } = open;
+  const typed = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const v = String(new FormData(e.currentTarget).get("fix") ?? "");
+    if (v.trim() && v !== issue.problem) fix({ text: v, remove: false });
+  };
 
   const fix = (s: { text: string; remove: boolean }) => {
     const { to } = open;
@@ -180,6 +185,10 @@ export function LiveCheckMenu({ editor, dictionary }: { editor: Editor; dictiona
           ))}
         </div>
       )}
+      <form className="check-menu-own" onSubmit={typed}>
+        <input name="fix" key={issue.key} defaultValue={issue.problem} aria-label="Change to" autoComplete="off" spellCheck={false} />
+        <button type="submit">Change</button>
+      </form>
       <div className="check-menu-actions">
         <button type="button" onClick={ignore}>Ignore</button>
         {issue.kind === "Spelling" && (

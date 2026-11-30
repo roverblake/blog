@@ -93,6 +93,11 @@
 .studio .check-menu-fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .studio .check-menu-fix { min-height: 32px; padding: 0 12px; border-radius: 8px; background: var(--color-ink); color: #fff; font-weight: 500; }
 .studio .check-menu-fix:hover { background: #000; }
+.studio .check-menu-own { display: flex; gap: 6px; margin-bottom: 10px; }
+.studio .check-menu-own input { flex: 1; min-width: 0; min-height: 32px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 8px; background: transparent; color: var(--color-ink); font: inherit; }
+.studio .check-menu-own input:focus { outline: none; border-color: #949494; }
+.studio .check-menu-own button { padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 8px; color: var(--color-ink); }
+.studio .check-menu-own button:hover { background: var(--ui-hover); }
 .studio .check-menu-actions { display: flex; gap: 14px; border-top: 1px solid var(--ui-border); padding-top: 8px; }
 .studio .check-menu-actions button { color: var(--color-slate); }
 .studio .check-menu-actions button:hover { color: var(--color-navy); }
