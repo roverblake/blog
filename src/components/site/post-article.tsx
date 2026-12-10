@@ -7,8 +7,6 @@ import type { Image, PostListItem } from "@/lib/posts";
 import type { posts } from "@/db/schema";
 import { postPath } from "@/lib/urls";
 import { getCategories } from "@/lib/categories";
-import { siteUrl } from "@/lib/env";
-import { getSiteIdentity } from "@/lib/site-identity";
 import { ESV_NOTICE, quotesEsv } from "@/lib/scripture";
 import { MoreToRead } from "./post-rows";
 import { SubscriberGate } from "./subscriber-gate";
@@ -40,7 +38,6 @@ export async function PostArticle({
   const date = post.publishedAt ?? post.publishAt ?? post.updatedAt;
   const kicker = post.kicker || (await getCategories())[post.type].singular;
   const minutes = readingMinutes(post.wordCount);
-  const site = await getSiteIdentity();
 
   // Notes have no title: the date, then the note itself (Nov 26 amendment).
   if (post.type === "commonplace") {
@@ -134,16 +131,6 @@ export async function PostArticle({
                 </span>
               ))}
           </div>
-        )}
-
-        {!truncated && (
-          <section aria-label="How to cite this" className="mt-6 text-[16px] leading-[1.55] text-slate">
-            <div className="smallcaps text-[17px] text-accent">To cite this {kicker.toLowerCase()}</div>
-            <p className="mt-1">
-              Johnson, Blake. “{post.title}.” <i>{site.title}</i>, {fullDate(date)}. {siteUrl()}
-              {postPath(post)}.
-            </p>
-          </section>
         )}
       </div>
 
