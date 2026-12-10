@@ -46,7 +46,7 @@ export function SubscribeForm({
   return (
     <form action={action} className={`flex flex-col gap-3.5 ${className}`}>
       {showLists && !single ? (
-        <fieldset className={`m-0 flex border-0 p-0 ${compact ? "flex-row flex-wrap gap-x-6 gap-y-1" : "flex-col gap-3.5"}`}>
+        <fieldset className={`m-0 flex border-0 p-0 ${compact ? "flex-row flex-wrap justify-center gap-x-6 gap-y-1" : "flex-col gap-3.5"}`}>
           <legend className="sr-only">Newsletters</legend>
           {lists.map((l) => (
             <label

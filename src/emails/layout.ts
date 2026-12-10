@@ -7,7 +7,7 @@ import { escapeHtml } from "@/lib/email";
 export const EMAIL_STYLE = {
   ink: "#141414",
   paper: "#ffffff",
-  navy: "#1F3A68",
+  navy: "#273449",
   body: "#2A2723",
   slate: "#5C5852",
   font: "'EB Garamond', Georgia, 'Times New Roman', serif",

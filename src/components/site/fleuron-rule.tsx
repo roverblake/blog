@@ -34,9 +34,14 @@ export function TaperedRule({ className = "" }: { className?: string }) {
 
 export type Ornament = "none" | "fleur";
 
-/** The masthead rule, tapered at both ends, with an optional emblem at its centre. */
+/** The site's one mark: a thin navy double rule (Dec 10 refresh). */
+export function DoubleRule({ className = "", width = "max-w-[520px]" }: { className?: string; width?: string }) {
+  return <div role="separator" className={`double-rule w-full ${width} ${className}`} />;
+}
+
+/** The masthead rule: the navy double rule, or the tapered rule with a fleur-de-lis at its centre. */
 export function OrnamentRule({ ornament, className = "" }: { ornament: Ornament; className?: string }) {
-  if (ornament !== "fleur") return <TaperedRule className={className} />;
+  if (ornament !== "fleur") return <DoubleRule className={className} />;
   const line = "h-[1.5px] flex-1";
   return (
     <div role="separator" className={`mx-auto flex w-full max-w-[560px] items-center gap-4 text-ink ${className}`}>

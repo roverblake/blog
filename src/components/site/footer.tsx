@@ -8,7 +8,7 @@ const year = () => new Date().getFullYear();
 export async function SiteFooter() {
   const [site, footer] = await Promise.all([getSiteIdentity(), getFooterContent()]);
   return (
-    <footer className="border-t border-rule bg-white text-footer-text">
+    <footer className="border-t border-rule bg-paper text-footer-text">
       <div className="mx-auto flex max-w-site flex-col gap-8 px-6 pt-12 pb-8">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="flex flex-[1_1_260px] flex-col gap-2">
@@ -18,7 +18,7 @@ export async function SiteFooter() {
           <nav aria-label="Footer" className="grid flex-[2_1_480px] grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-6 text-[17px]">
             {footer.columns.map((c, ci) => (
               <div key={ci} className="flex flex-col">
-                {c.heading && <span className="mb-1 text-[13px] uppercase tracking-[0.2em] text-footer-label">{c.heading}</span>}
+                {c.heading && <span className="smallcaps mb-1 text-[16px] text-footer-label">{c.heading}</span>}
                 {c.links.map(({ label, href }, li) => (
                   <Link key={li} href={href} className="inline-flex min-h-11 items-center text-footer-text hover:text-navy">
                     {label}
@@ -49,7 +49,7 @@ export async function SiteFooter() {
 export async function CompactFooter() {
   const [site, footer] = await Promise.all([getSiteIdentity(), getFooterContent()]);
   return (
-    <footer className="border-t border-rule bg-white text-footer-text">
+    <footer className="border-t border-rule bg-paper text-footer-text">
       <div className="mx-auto flex max-w-site flex-wrap items-baseline justify-between gap-3 px-6 py-8">
         <Link href="/" className="font-display text-[26px] text-ink hover:text-navy">
           {site.title}

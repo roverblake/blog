@@ -36,7 +36,7 @@ export async function LeadStory({ post, opening, image }: { post: PostMeta; open
         <Link href={href}>{post.title}</Link>
       </h2>
       {post.subtitle && <p className="m-0 text-[20px] leading-[1.4] text-subtle italic sm:text-[24px]">{post.subtitle}</p>}
-      <div className="text-[14px] uppercase tracking-[0.12em] text-slate sm:text-[16px]">
+      <div className="smallcaps text-[17px] text-slate sm:text-[19px]">
         by <Link href="/about" className="text-ink">Blake Johnson</Link> · {shortDate(date)}
         {post.visibility === "subscribers" && <> · Subscribers</>}
       </div>
