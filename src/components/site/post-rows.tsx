@@ -26,12 +26,19 @@ export async function PostRows({ items, withYear = false, showType = true }: { i
   return (
     <ul>
       {rows.map((p) => {
-        const line = [showType ? p.kicker || cats[p.type].singular : null, meta(p, withYear)].filter(Boolean).join(" · ");
+        const type = showType ? p.kicker || cats[p.type].singular : null;
+        const m = meta(p, withYear);
         return (
           <li key={p.id} className="border-b border-rule last:border-b-0">
             <Link href={postPath(p)} className="group flex items-start gap-5 py-6 sm:gap-8">
               <span className="flex min-w-0 flex-1 flex-col gap-2">
-                {line && <span className="text-[13px] uppercase tracking-[0.18em] text-label">{line}</span>}
+                {(type || m) && (
+                  <span className="smallcaps text-[16px] text-label sm:text-[17px]">
+                    {type && <span className="text-accent">{type}</span>}
+                    {type && m && " · "}
+                    {m}
+                  </span>
+                )}
                 {p.quote ? (
                   <>
                     <span className="font-caslon text-[21px] leading-[1.4] whitespace-pre-line italic">“{p.quote.replace(/^[“"]|[”"]$/g, "")}”</span>
@@ -39,7 +46,7 @@ export async function PostRows({ items, withYear = false, showType = true }: { i
                   </>
                 ) : (
                   <>
-                    <span className="font-caslon text-[22px] leading-[1.25]">{p.title}</span>
+                    <span className="font-caslon text-[23px] leading-[1.3] text-ink transition-colors group-hover:text-navy">{p.title}</span>
                     {p.subtitle && <span className="text-[17px] leading-[1.45] text-slate italic">{p.subtitle}</span>}
                   </>
                 )}
@@ -68,7 +75,7 @@ export async function MoreToRead({ items }: { items: PostListItem[] }) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-x-10">
         {items.map((p) => (
           <Link key={p.id} href={postPath(p)} className="flex flex-col gap-1.5 py-4.5">
-            <span className="text-[13px] uppercase tracking-[0.18em] text-label">{p.kicker || cats[p.type].singular}</span>
+            <span className="smallcaps text-[16px] text-accent sm:text-[17px]">{p.kicker || cats[p.type].singular}</span>
             <span className="font-caslon text-[21px] leading-[1.25]">{p.title}</span>
             {p.subtitle && <span className="text-[17px] text-slate italic">{p.subtitle}</span>}
           </Link>

@@ -19,7 +19,7 @@ export default async function Home() {
     <>
       <Masthead />
       <main className="mx-auto flex max-w-site flex-col gap-20 px-6 pt-12 pb-24 sm:gap-24">
-        <section className="mx-auto flex w-full max-w-lead flex-col gap-20 sm:gap-24" aria-label="Latest writing">
+        <section className="mx-auto flex w-full max-w-reading flex-col gap-20 sm:gap-24" aria-label="Latest writing">
           {lead ? <LeadStory {...openingOf(lead)} image={image} /> : <p className="text-[19px] text-slate italic">The first essay is on its way.</p>}
 
           {latest.length > 0 && (

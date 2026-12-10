@@ -7,6 +7,8 @@ import type { Image, PostListItem } from "@/lib/posts";
 import type { posts } from "@/db/schema";
 import { postPath } from "@/lib/urls";
 import { getCategories } from "@/lib/categories";
+import { siteUrl } from "@/lib/env";
+import { getSiteIdentity } from "@/lib/site-identity";
 import { ESV_NOTICE, quotesEsv } from "@/lib/scripture";
 import { MoreToRead } from "./post-rows";
 import { SubscriberGate } from "./subscriber-gate";
@@ -38,14 +40,15 @@ export async function PostArticle({
   const date = post.publishedAt ?? post.publishAt ?? post.updatedAt;
   const kicker = post.kicker || (await getCategories())[post.type].singular;
   const minutes = readingMinutes(post.wordCount);
+  const site = await getSiteIdentity();
 
   // Notes have no title: the date, then the note itself (Nov 26 amendment).
   if (post.type === "commonplace") {
     return (
       <article>
         <div className="mx-auto max-w-reading px-6 pt-14 sm:pt-20">
-          <div className="text-[13px] uppercase tracking-[0.26em] text-slate sm:text-[14px]">
-            {post.kicker || (await getCategories()).commonplace.singular} · <time dateTime={date.toISOString()}>{longDate(date)}</time>
+          <div className="smallcaps text-[17px] text-slate sm:text-[18px]">
+            <span className="text-accent">{post.kicker || (await getCategories()).commonplace.singular}</span> · <time dateTime={date.toISOString()}>{longDate(date)}</time>
           </div>
         </div>
         <div className="article-body note-body mx-auto max-w-reading px-6 pt-6 pb-6">
@@ -54,7 +57,7 @@ export async function PostArticle({
           {truncated && <SubscriberGate list="essays" returnTo={postPath(post)} />}
           {tags.length > 0 && (
             <div className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-4.5 text-[17px] leading-normal">
-              <span className="mr-1 text-[13px] uppercase tracking-[0.16em] text-slate">Filed under</span>
+              <span className="smallcaps mr-1 text-[16px] text-slate">Filed under</span>
               {tags.map((t, i) => (
                 <span key={t.slug}>
                   <Link href={`/tags/${t.slug}`} className="text-ink no-underline hover:text-navy">{t.name}</Link>
@@ -78,7 +81,7 @@ export async function PostArticle({
   return (
     <article>
       <div className="mx-auto flex max-w-title flex-col items-center gap-4.5 px-6 pt-12 pb-10 text-center sm:pt-16">
-        <div className="text-[13px] uppercase tracking-[0.26em] text-slate sm:text-[14px]">{kicker}</div>
+        <div className="kicker">{kicker}</div>
         <h1 className="m-0 font-display text-[44px] leading-[1.05] font-normal tracking-[-0.005em] sm:text-[60px] lg:text-[72px] lg:leading-[1.02]">
           {post.title}
         </h1>
@@ -86,7 +89,7 @@ export async function PostArticle({
           <p className="m-0 max-w-[640px] text-[21px] leading-[1.4] text-subtle italic sm:text-[26px]">{post.subtitle}</p>
         )}
         <div className="my-1.5 h-px w-12 bg-ink" aria-hidden="true" />
-        <div className="text-[13px] uppercase tracking-[0.16em] text-slate sm:text-[15px]">
+        <div className="smallcaps text-[17px] text-slate sm:text-[19px]">
           by <span className="text-ink">Blake Johnson</span> · <time dateTime={date.toISOString()}>{fullDate(date)}</time> · {minutes}{" "}
           min read
           {post.visibility === "subscribers" && <> · {post.fullyLocked ? "Subscribers only" : "Subscribers"}</>}
@@ -123,7 +126,7 @@ export async function PostArticle({
 
         {tags.length > 0 && (
           <div className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-4.5 text-[17px] leading-normal">
-              <span className="mr-1 text-[13px] uppercase tracking-[0.16em] text-slate">Filed under</span>
+              <span className="smallcaps mr-1 text-[16px] text-slate">Filed under</span>
               {tags.map((t, i) => (
                 <span key={t.slug}>
                   <Link href={`/tags/${t.slug}`} className="text-ink no-underline hover:text-navy">{t.name}</Link>
@@ -132,10 +135,20 @@ export async function PostArticle({
               ))}
           </div>
         )}
+
+        {!truncated && (
+          <section aria-label="How to cite this" className="mt-6 text-[16px] leading-[1.55] text-slate">
+            <div className="smallcaps text-[17px] text-accent">To cite this {kicker.toLowerCase()}</div>
+            <p className="mt-1">
+              Johnson, Blake. “{post.title}.” <i>{site.title}</i>, {fullDate(date)}. {siteUrl()}
+              {postPath(post)}.
+            </p>
+          </section>
+        )}
       </div>
 
       {!truncated && (
-        <div className="mx-auto box-border max-w-reading px-6 pt-4 pb-6">
+        <div className="mx-auto box-border max-w-reading px-6 pt-10 pb-6">
           <NewsletterBox />
         </div>
       )}

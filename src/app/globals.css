@@ -9,13 +9,15 @@
  * footer.
  */
 @theme {
-  --color-ink: #141414;        /* headlines, labels, rules, top bar, footer */
+  --color-ink: #1a1917;        /* headlines, titles, the name */
   --color-body: #2a2723;       /* article text, drop cap */
   --color-slate: #5c5852;      /* kickers, dates, bylines, captions */
   --color-rule: #ddd8cf;       /* hairlines between list items */
-  --color-warm: #f2f1ee;       /* newsletter box, subscriber gate */
-  --color-white: #ffffff;      /* page background */
-  --color-navy: #1f3a68;       /* Subscribe, "Continue reading →", checkbox, link hover ONLY */
+  --color-warm: #f2f1ee;       /* subscriber gate */
+  --color-white: #ffffff;      /* input fields */
+  --color-paper: #fcfbf8;      /* page background (Dec 10 refresh) */
+  --color-navy: #273449;       /* links, the double rule, Subscribe, checkbox, link hover */
+  --color-accent: #8b2e24;     /* rubric red: small labels only (kickers, section labels) */
   --color-subtle: #3d3a35;     /* mockup: italic subtitles and taglines */
   --color-label: #6b655c;      /* mockup: type labels in lists */
   --color-placeholder: #6e6a64;/* mockup: input placeholder */
@@ -45,9 +47,11 @@
   }
   body {
     margin: 0;
-    background: var(--color-white);
+    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-serif);
+    /* Old-style figures sit with lowercase and small caps (Dec 10 refresh). */
+    font-variant-numeric: oldstyle-nums proportional-nums;
     -webkit-font-smoothing: antialiased;
   }
   a {
@@ -79,24 +83,41 @@
   .section-label > h2,
   .section-label > h1 {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--color-ink);
+    font-size: 19px;
+    font-weight: 500;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
   }
   .section-label > a {
-    font-size: 15px;
+    font-size: 17px;
     font-style: italic;
-    color: var(--color-slate);
+    color: var(--color-navy);
   }
 
   /* §3 kickers */
   .kicker {
-    font-size: 14px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--color-slate);
+    font-size: 18px;
+    font-weight: 500;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+  }
+
+  /* Small caps with old-style figures: dates, bylines, meta lines */
+  .smallcaps {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.12em;
+  }
+
+  /* The site's one mark: a thin navy double rule (Dec 10 refresh) */
+  .double-rule {
+    display: block;
+    height: 0;
+    margin-left: auto;
+    margin-right: auto;
+    border: 0;
+    border-top: 3px double var(--color-navy);
   }
 
   /* §6 "Continue reading →" */
@@ -204,9 +225,14 @@
     margin: 0;
   }
   .article-body a {
+    color: var(--color-navy);
     text-decoration: underline;
     text-decoration-thickness: 1px;
+    text-decoration-color: rgb(39 52 73 / 0.35);
     text-underline-offset: 3px;
+  }
+  .article-body a:hover {
+    text-decoration-color: var(--color-navy);
   }
   /* Section headings in small caps (§3/§4) */
   .article-body > h2 {
@@ -516,7 +542,7 @@
     right: 0;
     bottom: 0;
     height: 120px;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--color-white));
+    background: linear-gradient(to bottom, rgb(252 251 248 / 0), var(--color-paper));
     pointer-events: none;
   }
 
