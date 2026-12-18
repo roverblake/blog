@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SubscribeForm } from "./subscribe-form";
 
 /** §4.5 subscriber gate panel, shown after the faded text. */
-export function SubscriberGate({ list, returnTo }: { list: "essays" | "parish"; returnTo: string }) {
+export function SubscriberGate({ returnTo }: { returnTo: string }) {
   return (
     <section
       aria-labelledby="gate-heading"
@@ -15,7 +15,7 @@ export function SubscriberGate({ list, returnTo }: { list: "essays" | "parish"; 
       <p className="m-0 max-w-[440px] text-[18px] leading-normal text-subtle">
         It&apos;s free. You&apos;ll get every essay by email and the full archive.
       </p>
-      <SubscribeForm showLists={false} defaultLists={[list]} className="mt-1.5 w-full max-w-[440px]" />
+      <SubscribeForm className="mt-1.5 w-full max-w-[440px]" />
       <Link href={`/sign-in?next=${encodeURIComponent(returnTo)}`} className="inline-flex min-h-11 items-center text-[16px] text-slate italic no-underline">
         Already subscribed? Sign in
       </Link>

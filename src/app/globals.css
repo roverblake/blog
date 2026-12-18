@@ -16,7 +16,7 @@
   --color-warm: #f2f1ee;       /* subscriber gate */
   --color-white: #ffffff;      /* input fields */
   --color-paper: #fcfbf8;      /* page background (Dec 10 refresh) */
-  --color-navy: #273449;       /* links, the double rule, Subscribe, checkbox, link hover */
+  --color-navy: #273449;       /* links, the rule under the name, Subscribe, checkbox, link hover */
   --color-accent: #8b2e24;     /* rubric red: small labels only (kickers, section labels) */
   --color-subtle: #3d3a35;     /* mockup: italic subtitles and taglines */
   --color-label: #6b655c;      /* mockup: type labels in lists */
@@ -110,14 +110,14 @@
     letter-spacing: 0.12em;
   }
 
-  /* The site's one mark: a thin navy double rule (Dec 10 refresh) */
+  /* The site's one mark: a thin single navy rule (Dec 10 refresh; single since Dec 18) */
   .double-rule {
     display: block;
     height: 0;
     margin-left: auto;
     margin-right: auto;
     border: 0;
-    border-top: 3px double var(--color-navy);
+    border-top: 1px solid var(--color-navy);
   }
 
   /* §6 "Continue reading →" */

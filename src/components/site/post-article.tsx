@@ -51,7 +51,7 @@ export async function PostArticle({
         <div className="article-body note-body mx-auto max-w-reading px-6 pt-6 pb-6">
           <ArticleBody doc={doc} dropCap={false} fadeLast={truncated} />
           {!truncated && quotesEsv(doc) && <p className="esv-notice">{ESV_NOTICE}</p>}
-          {truncated && <SubscriberGate list="essays" returnTo={postPath(post)} />}
+          {truncated && <SubscriberGate returnTo={postPath(post)} />}
           {tags.length > 0 && (
             <div className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-4.5 text-[17px] leading-normal">
               <span className="smallcaps mr-1 text-[16px] text-slate">Filed under</span>
@@ -119,7 +119,7 @@ export async function PostArticle({
         <ArticleBody doc={doc} dropCap={post.type === "essay"} fadeLast={truncated} />
         {!truncated && quotesEsv(doc) && <p className="esv-notice">{ESV_NOTICE}</p>}
 
-        {truncated && <SubscriberGate list={post.type === "parish_letter" ? "parish" : "essays"} returnTo={postPath(post)} />}
+        {truncated && <SubscriberGate returnTo={postPath(post)} />}
 
         {tags.length > 0 && (
           <div className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-rule pt-4.5 text-[17px] leading-normal">
