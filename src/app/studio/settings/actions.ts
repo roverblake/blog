@@ -73,31 +73,13 @@ const newsletterInput = z.object({
     body: z.string().max(400),
     button: z.string().max(30),
   }),
-  options: z
-    .array(
-      z.object({
-        slug: z.enum(["essays", "parish"]),
-        name: z.string().trim().min(1).max(80),
-        cadence: z.string().max(80),
-        show: z.boolean(),
-        checked: z.boolean(),
-      }),
-    )
-    .max(2),
 });
 
 export async function saveNewsletterBox(input: unknown) {
   await requireAdmin();
-  const { copy, options } = newsletterInput.parse(input);
+  const { copy } = newsletterInput.parse(input);
   const trimmed = Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, v.trim()]));
   await setSetting("newsletterCopy", trimmed);
-  await setSetting(
-    "newsletterOptions",
-    Object.fromEntries(options.map((o) => [o.slug, { show: o.show, checked: o.checked }])),
-  );
-  for (const o of options) {
-    await db.update(schema.lists).set({ name: o.name, description: o.cadence.trim() }).where(eq(schema.lists.slug, o.slug));
-  }
   revalidatePath("/");
   revalidatePath("/subscribe");
   return { ok: true };
